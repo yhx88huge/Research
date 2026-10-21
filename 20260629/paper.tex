@@ -1,0 +1,610 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\begin{document}
+
+\title{Latency-Aware Adaptive Redundant Computing in Heterogeneous Computing Power Networks}
+
+\maketitle
+
+\begin{abstract}
+\end{abstract}
+
+\section{Introduction}
+
+\section{System Model and Problem Formulation}
+
+\subsection{System Overview}
+
+We consider a heterogeneous computing power network that supports one round of distributed learning over a set of computing servers
+$\mathcal{D}=\{1,\ldots,D\}$ and a parameter server (PS), as illustrated in Fig.~\ref{fig:system_overview}. In each iteration, server $i\in\mathcal{D}$ stores $m_i$ data partitions and computes the corresponding local gradients. Due to heterogeneous computation capability, wireless channel uncertainty, and random straggling effects, some servers may become the bottleneck of the iteration. To mitigate this effect, servers are allowed to establish device-to-device (D2D) collaboration links and offload a part of their coded workload to other servers.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\linewidth]{fig/图片1.png}
+    \caption{System overview of the communication-computation cooperative redundant computing framework.}
+    \label{fig:system_overview}
+\end{figure}
+
+The long-term feasible D2D connectivity is described by a graph
+$G_0=(\mathcal{D},\mathcal{E}_0)$, where $(i,j)\in\mathcal{E}_0$ indicates that server $j$ can transmit coded redundant data to server $i$. The short-term wireless resource competition is described by a time-varying conflict relationship. Let $\mathcal{L}$ denote the set of orthogonal channels and let $a_{ij,l}(n)\in\{0,1\}$ indicate whether channel $l$ is assigned to the directed collaboration link $(i,j)$ at slot $n$. Here, $(i,j)$ means that server $i$ acts as the helper and server $j$ is the assisted server. The redundancy decision is represented by a matrix $R=[r_{ij}]$, where $r_{ij}\ge0$ is the number of coded data partitions transmitted from $j$ to $i$.
+
+The proposed design jointly determines three coupled components: the server pairing set $\mathcal{E}$, the redundancy matrix $R$, and the channel allocation policy $A=\{a_{ij,l}(n)\}$. The key difficulty is that $R$ and $\mathcal{E}$ are long-timescale workload decisions, while $A$ is a short-timescale sequential wireless scheduling decision. Moreover, the latency of a collaboration pair is not a simple sum of transmission and computation times, because the helper can compute its own data while receiving redundant data. This motivates the latency model and decomposition method developed below.
+
+\subsection{Computation Model}
+
+The computation time of each server follows a shifted exponential model, which is widely used to capture deterministic workload-dependent computation and random straggling. If server $i$ computes $x$ data partitions, its computation time is
+\begin{equation}
+    T_i(x)=x\theta_i+X_i,
+    \label{eq:shifted_exp}
+\end{equation}
+where $\theta_i$ is the average deterministic computation time per partition and $X_i\sim\mathrm{Exp}(\mu_i)$ is the random straggling component. The random variables $\{X_i\}_{i\in\mathcal{D}}$ are assumed to be mutually independent. A larger $\mu_i$ represents a lighter computation tail, while a smaller $\mu_i$ indicates that server $i$ is more likely to become a straggler.
+
+For a collaboration pair $(i,j)$, the assisted server $j$ offloads $r_{ij}$ coded partitions to helper $i$. Server $j$ still computes its residual workload of $m_j-r_{ij}$ partitions, while helper $i$ computes its local workload and the received redundant workload. This workload split produces two competing ways to finish the offloaded part: it may be completed by helper $i$, or it may be covered by the fallback computation of server $j$ itself. The completion time of the collaboration pair should therefore respect both the residual workload lower bound of $j$ and the full-workload fallback time of $j$.
+
+\subsection{Server Collaboration Policy}
+
+Fig.~\ref{fig:collaboration_latency} illustrates the timing relationship of one collaboration pair. For pair $(i,j)$, define three deterministic shifts:
+\begin{align}
+    s_R(r_{ij}) &= (m_j-r_{ij})\theta_j, \label{eq:sR}\\
+    s_H(r_{ij},N_{ij}) &= \max\{m_i\theta_i,N_{ij}\tau\}+r_{ij}\theta_i, \label{eq:sH}\\
+    s_F &= m_j\theta_j. \label{eq:sF}
+\end{align}
+The shift $s_R$ is the unavoidable residual computation time of server $j$ after offloading $r_{ij}$ partitions. The shift $s_H$ is the helper path shift: helper $i$ can compute its own data in parallel with the transmission process, and then computes the received redundant partitions. The shift $s_F$ is the fallback shift for server $j$ to finish all its original workload by itself. Since $s_R\le s_F$ always holds, the pair latency is naturally clamped between the residual path and the fallback path.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.92\linewidth]{fig/图片2.png}
+    \caption{Latency structure of one server collaboration pair. The assisted server keeps a residual workload, while the helper path and the fallback path compete to complete the offloaded part.}
+    \label{fig:collaboration_latency}
+\end{figure}
+
+Let
+\begin{equation}
+    L=s_R+X_j,\qquad H=s_H+X_i,\qquad U=s_F+X_j.
+\end{equation}
+The total latency of pair $(i,j)$ is modeled as
+\begin{equation}
+    T_{ij}^{\mathrm{total}}
+    =
+    \max\{L,\min\{U,H\}\}.
+    \label{eq:median_latency}
+\end{equation}
+Since $L\le U$ sample-wise, \eqref{eq:median_latency} is equivalently the median of the three path times:
+\begin{equation}
+    T_{ij}^{\mathrm{total}}
+    =
+    \operatorname{median}\{s_R+X_j,\ s_H+X_i,\ s_F+X_j\}.
+    \label{eq:median_form}
+\end{equation}
+This median-clamping model is important. If only the minimum between the helper path and the fallback path is used, the latency may become smaller than the time required by server $j$ to finish its mandatory residual workload. Conversely, if the helper path is simply added to or maximized with the fallback path, the fallback mechanism is ignored. The model in \eqref{eq:median_latency} preserves the residual lower bound, the helper acceleration, and the fallback protection simultaneously.
+
+\begin{lemma}[Survival Function Decomposition]
+\label{lem:survival}
+For any fixed $s_H$ and any $t\ge0$, the latency in \eqref{eq:median_latency} satisfies
+\begin{align}
+    \Pr(T_{ij}^{\mathrm{total}}>t)
+    &=
+    \Pr(s_R+X_j>t) \notag\\
+    &\quad+
+    \Pr(s_H+X_i>t)
+    \left[
+    \Pr(s_F+X_j>t)
+    -
+    \Pr(s_R+X_j>t)
+    \right].
+    \label{eq:survival_decomposition}
+\end{align}
+Consequently,
+\begin{align}
+    \mathbb{E}[T_{ij}^{\mathrm{total}}\mid s_H]
+    &=
+    s_R+\frac{1}{\mu_j} \notag\\
+    &\quad+
+    \int_0^\infty
+    \Pr(s_H+X_i>t)
+    \left[
+    \Pr(s_F+X_j>t)
+    -
+    \Pr(s_R+X_j>t)
+    \right]dt.
+    \label{eq:survival_expectation}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+From \eqref{eq:median_latency}, the event $\{T_{ij}^{\mathrm{total}}>t\}$ can be written as
+\begin{equation}
+    \{s_R+X_j>t\}
+    \cup
+    \{s_F+X_j>t,\ s_H+X_i>t\}.
+\end{equation}
+Since $s_R+X_j\le s_F+X_j$ sample-wise and $X_i$ is independent of $X_j$, applying the inclusion-exclusion rule gives \eqref{eq:survival_decomposition}. Integrating \eqref{eq:survival_decomposition} over $t\ge0$ and using $\mathbb{E}[Z]=\int_0^\infty\Pr(Z>t)dt$ for nonnegative $Z$ yields \eqref{eq:survival_expectation}.
+\end{proof}
+
+\begin{theorem}[Closed-Form Expected Pair Latency]
+\label{thm:closed_form_latency}
+For a given helper-path shift $s_H$, the conditional expected latency of pair $(i,j)$ is
+\begin{equation}
+\small
+\mathbb{E}[T_{ij}^{\mathrm{total}}\mid s_H]
+=
+\begin{cases}
+s_R+\dfrac{1}{\mu_j}
++\dfrac{\mu_j}{\mu_i(\mu_i+\mu_j)}
+\left[
+e^{-\mu_i(s_R-s_H)}
+-e^{-\mu_i(s_F-s_H)}
+\right],
+& s_H\le s_R,
+\\[2.2ex]
+s_H+\dfrac{1}{\mu_i}
++\dfrac{\mu_i}{\mu_j(\mu_i+\mu_j)}
+e^{-\mu_j(s_H-s_R)}
+-\dfrac{\mu_j}{\mu_i(\mu_i+\mu_j)}
+e^{-\mu_i(s_F-s_H)},
+& s_R\le s_H\le s_F,
+\\[2.2ex]
+s_F+\dfrac{1}{\mu_j}
++\dfrac{\mu_i}{\mu_j(\mu_i+\mu_j)}
+\left[
+e^{-\mu_j(s_H-s_R)}
+-e^{-\mu_j(s_H-s_F)}
+\right],
+& s_H\ge s_F.
+\end{cases}
+\label{eq:closed_form_latency}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since $s_R\le s_F$, the difference between the two tail probabilities associated with server $j$ is
+\begin{equation}
+\Pr(s_F+X_j>t)-\Pr(s_R+X_j>t)
+=
+\begin{cases}
+0, & t<s_R,\\
+1-e^{-\mu_j(t-s_R)}, & s_R\le t<s_F,\\
+(1-e^{-\mu_j(s_F-s_R)})e^{-\mu_j(t-s_F)}, & t\ge s_F.
+\end{cases}
+\end{equation}
+Moreover, $\Pr(s_H+X_i>t)=1$ for $t<s_H$ and $\Pr(s_H+X_i>t)=e^{-\mu_i(t-s_H)}$ for $t\ge s_H$. Substituting these two expressions into \eqref{eq:survival_expectation} and splitting the integral according to the relative order of $s_H$, $s_R$, and $s_F$ gives three cases. For example, if $s_H\le s_R$, the additional integral becomes
+\begin{align}
+    &\int_{s_R}^{s_F} e^{-\mu_i(t-s_H)}
+    \left[1-e^{-\mu_j(t-s_R)}\right]dt \notag\\
+    &\quad+
+    \int_{s_F}^{\infty} e^{-\mu_i(t-s_H)}
+    (1-e^{-\mu_j(s_F-s_R)})e^{-\mu_j(t-s_F)}dt,
+\end{align}
+which simplifies to the first branch of \eqref{eq:closed_form_latency}. The other two branches follow by splitting the integration intervals at $s_H$ and $s_F$ in the same manner.
+\end{proof}
+
+\subsection{Transmission Model}
+
+The wireless transmission is slotted with slot length $\tau$. If link $(i,j)$ is scheduled on channel $l$ at slot $n$, the received signal-to-noise ratio is denoted by $\widehat{\mathrm{SNR}}_{ij,l}(n)$. The probability that one coded partition is successfully transmitted in that slot is
+\begin{equation}
+    \hat p_{ij,l}(n)
+    =
+    \Pr\left[
+    W\tau\log_2\left(1+\widehat{\mathrm{SNR}}_{ij,l}(n)\right)
+    \ge \sigma
+    \right],
+    \label{eq:success_prob}
+\end{equation}
+where $W$ is the channel bandwidth and $\sigma$ is the number of information bits required for one coded partition. When the link-level statistics are fixed within one scheduling interval, we write the average success probability as $\hat p_{ij}$ for notational simplicity.
+
+Let $N_{ij}$ be the number of slots required for link $(i,j)$ to complete $r_{ij}$ successful transmissions. Under an independent per-slot success model with success probability $\hat p_{ij}$, $N_{ij}$ follows the negative binomial distribution:
+\begin{equation}
+    \Pr(N_{ij}=n)
+    =
+    \binom{n-1}{r_{ij}-1}
+    \hat p_{ij}^{r_{ij}}
+    (1-\hat p_{ij})^{n-r_{ij}},
+    \quad n\ge r_{ij}.
+    \label{eq:negative_binomial}
+\end{equation}
+Thus,
+\begin{equation}
+    \mathbb{E}[N_{ij}]=\frac{r_{ij}}{\hat p_{ij}},\qquad
+    \mathrm{Var}(N_{ij})=\frac{r_{ij}(1-\hat p_{ij})}{\hat p_{ij}^{2}}.
+    \label{eq:negative_binomial_moments}
+\end{equation}
+In the channel allocation problem, however, $N_{ij}$ is induced by the entire scheduling trajectory. Therefore, \eqref{eq:negative_binomial} is used as the single-link analytical baseline, while the proposed Markov decision process (MDP) in Section~III-C explicitly tracks the transmission progress under shared channels.
+
+The channel allocation must satisfy the channel exclusiveness and conflict constraints. For every channel $l$ and slot $n$, conflicting links cannot be scheduled simultaneously:
+\begin{equation}
+    a_{ij,l}(n)+a_{uv,l}(n)\le 1,
+    \quad
+    ((i,j),(u,v))\in\mathcal{C}(n),
+    \label{eq:conflict_constraint}
+\end{equation}
+where $\mathcal{C}(n)$ denotes the conflict relation at slot $n$. In addition, each active link can occupy at most one channel in one slot:
+\begin{equation}
+    \sum_{l\in\mathcal{L}} a_{ij,l}(n)\le 1,\quad \forall (i,j),n.
+    \label{eq:one_channel_per_link}
+\end{equation}
+
+\subsection{Problem Formulation}
+
+The objective is to minimize the expected completion latency of one distributed learning iteration, measured by the expected maximum latency among all collaboration pairs:
+\begin{equation}
+    \min_{A,R,\mathcal{E}}
+    \quad
+    \mathbb{E}\left[
+    \max_{(i,j)\in\mathcal{E}}
+    T_{ij}^{\mathrm{total}}
+    \right].
+    \label{eq:main_problem}
+\end{equation}
+The optimization is subject to wireless scheduling constraints \eqref{eq:conflict_constraint} and \eqref{eq:one_channel_per_link}, physical redundancy constraints
+\begin{equation}
+    0\le r_{ij}\le m_j,\quad \forall (i,j)\in\mathcal{E},
+    \label{eq:redundancy_bound}
+\end{equation}
+and pairing uniqueness constraints
+\begin{equation}
+    \sum_{j\in\mathcal{D}:j\ne i}\mathbb{I}\{r_{ij}>0\}
+    +
+    \sum_{j\in\mathcal{D}:j\ne i}\mathbb{I}\{r_{ji}>0\}
+    \le 1,\quad \forall i\in\mathcal{D}.
+    \label{eq:pairing_constraint}
+\end{equation}
+The topology constraint requires $r_{ij}=0$ if $(i,j)\notin\mathcal{E}_0$.
+
+Problem \eqref{eq:main_problem} is a mixed-integer stochastic optimization problem. The integer variables come from channel allocation and pairing decisions, while the continuous or integer-valued redundancy variables determine the workload split. The random latency further depends on both computation straggling and wireless transmission outcomes. In the next section, we decompose this problem into a short-timescale channel allocation subproblem and a long-timescale redundancy-pairing subproblem.
+
+\section{Proposed Scheme and Optimization Algorithm}
+
+\subsection{Problem Decomposition}
+
+The original problem couples wireless scheduling, redundancy assignment, and server pairing. Directly optimizing all variables is intractable because channel allocation evolves slot by slot, whereas redundancy and pairing are decided once per iteration. We therefore decompose \eqref{eq:main_problem} into two subproblems.
+
+First, with a fixed redundancy matrix $R$ and pairing set $\mathcal{E}$, the channel allocation subproblem is
+\begin{equation}
+    \mathrm{P1}:\quad
+    U(R,\mathcal{E})
+    =
+    \min_A
+    \mathbb{E}\left[
+    \max_{(i,j)\in\mathcal{E}}
+    T_{ij}^{\mathrm{total}}
+    \right].
+    \label{eq:p1}
+\end{equation}
+This subproblem is a finite-horizon sequential decision problem because the current scheduling decision changes the remaining number of packets to be transmitted in future slots.
+
+Second, with the channel allocation effect fixed or replaced by its single-link equivalent during the long-timescale update, the redundancy and pairing subproblem is
+\begin{equation}
+    \mathrm{P2}:\quad
+    \min_{R,\mathcal{E}} U^*(R,\mathcal{E}),
+    \label{eq:p2}
+\end{equation}
+where $U^*(R,\mathcal{E})$ is the value returned by P1 or an analytical edge weight constructed from the closed-form pair latency. The main purpose of P2 is to determine how much coded redundancy should be assigned to each candidate helper-assisted pair and how servers should be paired.
+
+The decomposition follows the principle that all selected pairs should finish as synchronously as possible. P1 reduces the communication-induced imbalance under a given workload split, whereas P2 reshapes the workload split and pairing structure according to the latency profile of each candidate collaboration.
+
+\subsection{Alternating Iterative Optimization Scheme}
+
+The proposed scheme alternates between P1 and P2. It starts from an initial pairing and redundancy decision obtained from the independent-channel latency analysis. Then, the channel allocation policy is optimized for the current pairs. After that, the redundancy values and pairings are updated using the analytical redundancy solution and a bottleneck matching procedure. The overall procedure is summarized in Algorithm~\ref{alg:overall}.
+
+\begin{algorithm}[t]
+\caption{Alternating Communication-Computation Redundancy Optimization}
+\label{alg:overall}
+\begin{algorithmic}[1]
+\REQUIRE Server parameters $\{m_i,\theta_i,\mu_i\}$, feasible links $\mathcal{E}_0$, channel set $\mathcal{L}$, threshold $\epsilon$.
+\ENSURE Channel allocation $A^*$, redundancy matrix $R^*$, pairing set $\mathcal{E}^*$.
+\STATE Compute the single-link optimal redundancy and latency weight for each feasible directed link.
+\STATE Generate an initial pairing set $\mathcal{E}^{(0)}$ and redundancy matrix $R^{(0)}$ by bottleneck matching.
+\STATE Set $k=0$ and initialize $U^{(-1)}=+\infty$.
+\REPEAT
+    \STATE Given $(R^{(k)},\mathcal{E}^{(k)})$, solve P1 by the terminal-cost MDP and obtain $A^{(k)}$ and $U^{(k)}$.
+    \STATE Given the updated latency weights, solve P2 by the optimal redundancy rule and bottleneck pairing, obtaining $(R^{(k+1)},\mathcal{E}^{(k+1)})$.
+    \STATE Set $k\leftarrow k+1$.
+\UNTIL{$|U^{(k-1)}-U^{(k-2)}|\le\epsilon$ or the pairing set does not change}
+\STATE Return the best recorded $(A^{(k-1)},R^{(k-1)},\mathcal{E}^{(k-1)})$.
+\end{algorithmic}
+\end{algorithm}
+
+When each block is solved exactly, the objective value is non-increasing over iterations. The P1 step minimizes the expected iteration latency over $A$ for fixed $(R,\mathcal{E})$, and the P2 step updates $(R,\mathcal{E})$ to reduce the latency weights under the current communication condition. Since the objective is nonnegative, the sequence of objective values converges. This establishes convergence to a block-coordinate stationary point, rather than a global optimum.
+
+\subsection{Channel Allocation MDP Optimization}
+
+For fixed $(R,\mathcal{E})$, we formulate P1 as a finite-horizon MDP. At slot $n$, the system state is
+\begin{equation}
+    X_n=(\boldsymbol{\omega}_n,G_n),
+    \label{eq:mdp_state}
+\end{equation}
+where $\boldsymbol{\omega}_n=\{(i,j,t_{ij}(n)):(i,j)\in\mathcal{E}\}$ records the number of successfully transmitted redundant partitions for each pair, with $0\le t_{ij}(n)\le r_{ij}$, and $G_n$ represents the channel occupation and conflict status. The action is the channel allocation matrix
+\begin{equation}
+    a_n=\{a_{ij,l}(n):(i,j)\in\mathcal{E},l\in\mathcal{L}\},
+\end{equation}
+which must satisfy \eqref{eq:conflict_constraint} and \eqref{eq:one_channel_per_link}.
+
+The state transition is determined by the independent transmission outcomes of scheduled links. If $a_{ij,l}(n)=1$ and the transmission succeeds, then
+\begin{equation}
+    t_{ij}(n+1)=\min\{t_{ij}(n)+1,r_{ij}\}.
+\end{equation}
+Otherwise, $t_{ij}(n+1)=t_{ij}(n)$. Once $t_{ij}(n)=r_{ij}$, pair $(i,j)$ has completed its redundant data transmission. Let $X^\dagger$ denote the absorbing state in which all pairs have completed transmission.
+
+Since the objective is a terminal iteration latency, we use a terminal-cost MDP instead of accumulating a full expected makespan at every slot. The process cost is zero:
+\begin{equation}
+    c(X_n,a_n)=0,\quad X_n\ne X^\dagger.
+\end{equation}
+The terminal cost is
+\begin{equation}
+    c_T(X^\dagger)
+    =
+    \mathbb{E}\left[
+    \max_{(i,j)\in\mathcal{E}}
+    T_{ij}^{\mathrm{total}}
+    \ \middle|\ \{N_{ij}\}_{(i,j)\in\mathcal{E}}
+    \right],
+    \label{eq:terminal_cost}
+\end{equation}
+where the realized values of $N_{ij}$ are determined by the scheduling trajectory that reaches $X^\dagger$. The Bellman recursion is
+\begin{equation}
+    V_n^*(X_n)
+    =
+    \min_{a_n\in\mathcal{A}(X_n)}
+    \sum_{X_{n+1}}
+    P(X_{n+1}|X_n,a_n)V_{n+1}^*(X_{n+1}),
+    \label{eq:bellman}
+\end{equation}
+with boundary condition
+\begin{equation}
+    V^*(X^\dagger)=c_T(X^\dagger).
+\end{equation}
+
+The terminal-cost construction is consistent with the original makespan objective. For any scheduling policy, the accumulated process cost is zero and the total expected return equals
+\begin{equation}
+    \mathbb{E}[c_T(X^\dagger)]
+    =
+    \mathbb{E}\left[
+    \max_{(i,j)\in\mathcal{E}}
+    T_{ij}^{\mathrm{total}}
+    \right].
+\end{equation}
+Therefore, minimizing the MDP return is equivalent to minimizing the expected iteration latency in P1. Backward value iteration over the finite state space returns the optimal channel allocation policy for fixed $(R,\mathcal{E})$.
+
+\subsection{Optimal Redundancy and Pairing Algorithm}
+
+We next derive the redundancy update used in P2. This paper focuses on the non-transmission-bottleneck case, where the redundant data transmission finishes before helper $i$ completes its own local computation. Then
+\begin{equation}
+    s_H(r_{ij})=(m_i+r_{ij})\theta_i.
+    \label{eq:non_bottleneck_sH}
+\end{equation}
+For clarity, write $r=r_{ij}$ and define
+\begin{equation}
+    f_{ij}(r)=\mathbb{E}[T_{ij}^{\mathrm{total}}].
+\end{equation}
+
+The location of $s_H$ relative to $s_R$ and $s_F$ divides the redundancy axis into three regions. If $m_i\theta_i<m_j\theta_j$, the two region boundaries are
+\begin{equation}
+    r_L=\frac{m_j\theta_j-m_i\theta_i}{\theta_i+\theta_j},
+    \qquad
+    r_R=\frac{m_j\theta_j-m_i\theta_i}{\theta_i}.
+    \label{eq:region_boundaries}
+\end{equation}
+The derivative of $f_{ij}(r)$ in the three regions is
+\begin{align}
+    D_I(r)
+    &=
+    -\theta_j+
+    \frac{\mu_j}{\mu_i+\mu_j}
+    \left[
+    (\theta_i+\theta_j)e^{-\mu_i(s_R-s_H)}
+    -
+    \theta_i e^{-\mu_i(s_F-s_H)}
+    \right], \label{eq:DI}\\
+    D_{II}(r)
+    &=
+    \theta_i
+    -
+    \frac{
+    \mu_i(\theta_i+\theta_j)e^{-\mu_j(s_H-s_R)}
+    +
+    \mu_j\theta_i e^{-\mu_i(s_F-s_H)}
+    }{\mu_i+\mu_j}, \label{eq:DII}\\
+    D_{III}(r)
+    &=
+    \frac{\mu_i}{\mu_i+\mu_j}
+    e^{-\mu_j(s_H-s_F)}
+    \left[
+    \theta_i-(\theta_i+\theta_j)e^{-\mu_j\theta_j r}
+    \right]. \label{eq:DIII}
+\end{align}
+The third region directly yields a global descent threshold
+\begin{equation}
+    r_0=
+    \frac{1}{\mu_j\theta_j}
+    \ln\left(1+\frac{\theta_j}{\theta_i}\right).
+    \label{eq:r0}
+\end{equation}
+
+\begin{lemma}[Global Descent Threshold]
+\label{lem:global_descent}
+For the non-transmission-bottleneck model in \eqref{eq:non_bottleneck_sH}, if $r<r_0$, then
+\begin{equation}
+    D(r)=\frac{d f_{ij}(r)}{dr}<0
+\end{equation}
+in all three regions. Hence, $f_{ij}(r)$ is strictly decreasing on $[0,r_0)$, and the optimal redundancy cannot be smaller than $r_0$ unless it is constrained by the right endpoint $m_j$.
+\end{lemma}
+
+\begin{proof}
+In Region III, \eqref{eq:DIII} shows that the sign of $D(r)$ is determined by
+$\theta_i-(\theta_i+\theta_j)e^{-\mu_j\theta_j r}$. If $r<r_0$, this term is negative by the definition of $r_0$ in \eqref{eq:r0}.
+
+In Region I, using $s_F-s_H=(s_R-s_H)+r\theta_j$, \eqref{eq:DI} can be rewritten as
+\begin{equation}
+D_I(r)=
+-\theta_j+
+\frac{\mu_j}{\mu_i+\mu_j}
+e^{-\mu_i(s_R-s_H)}
+\left[
+\theta_i+\theta_j-\theta_i e^{-\mu_i r\theta_j}
+\right].
+\end{equation}
+Since $s_R\ge s_H$ in Region I, $e^{-\mu_i(s_R-s_H)}\le1$. It is sufficient to show
+$\mu_j\theta_i(1-e^{-\mu_i r\theta_j})<\mu_i\theta_j$. This follows from $1-e^{-x}<x$ and
+\begin{equation}
+    \mu_j\theta_i r
+    <
+    \frac{\theta_i}{\theta_j}
+    \ln\left(1+\frac{\theta_j}{\theta_i}\right)
+    <1,
+\end{equation}
+where the last inequality follows from $\ln(1+x)<x$.
+
+In Region II, write $D_{II}(r)=\theta_i(1-S)$, where
+\begin{equation}
+S=
+\frac{\mu_i}{\mu_i+\mu_j}
+\frac{\theta_i+\theta_j}{\theta_i}e^{-\mu_j(s_H-s_R)}
++
+\frac{\mu_j}{\mu_i+\mu_j}
+e^{-\mu_i(s_F-s_H)}.
+\end{equation}
+By the weighted AM-GM inequality and $(s_H-s_R)+(s_F-s_H)=r\theta_j$,
+\begin{equation}
+S\ge
+\exp\left\{
+\frac{\mu_i}{\mu_i+\mu_j}
+\left[
+\ln\left(1+\frac{\theta_j}{\theta_i}\right)
+-\mu_j\theta_j r
+\right]
+\right\}.
+\end{equation}
+If $r<r_0$, the exponent is positive, so $S>1$ and $D_{II}(r)<0$.
+\end{proof}
+
+The following characterization is used to compute the optimal redundancy for each candidate directed link.
+
+\begin{theorem}
+\label{thm:optimal_redundancy}
+For the non-transmission-bottleneck latency model in \eqref{eq:non_bottleneck_sH}, $f_{ij}(r)$ has at most one minimum point over $0\le r\le m_j$. Let $\widehat r_{ij}$ be the unconstrained minimum point. The constrained optimum is
+\begin{equation}
+    r_{ij}^*=\min\{m_j,\widehat r_{ij}\}.
+    \label{eq:optimal_projection}
+\end{equation}
+If $m_i\theta_i\ge m_j\theta_j$, then $\widehat r_{ij}=r_0$. Otherwise, compute $r_L$, $r_R$, and
+\begin{equation}
+    D(r_L)=
+    \frac{
+    \mu_j\theta_i
+    \left[
+    1-\exp(-\mu_i\theta_j r_L)
+    \right]
+    -
+    \mu_i\theta_j
+    }{\mu_i+\mu_j}.
+    \label{eq:DL}
+\end{equation}
+If $D(r_L)>0$, then $\widehat r_{ij}$ is the unique root of $D_I(r)=0$ in $(0,r_L)$. If $D(r_L)=0$, then $\widehat r_{ij}=r_L$. If $D(r_L)<0$ and $r_0<r_R$, then $\widehat r_{ij}$ is the unique root of $D_{II}(r)=0$ in $(r_L,r_R)$. If $D(r_L)<0$ and $r_0\ge r_R$, then $\widehat r_{ij}=r_0$.
+\end{theorem}
+
+\begin{proof}
+The proof follows from the derivative structure. In Region I, differentiating \eqref{eq:DI} gives
+\begin{equation}
+f_{ij}''(r)=
+\frac{\mu_i\mu_j}{\mu_i+\mu_j}
+\left[
+(\theta_i+\theta_j)^2e^{-\mu_i(s_R-s_H)}
+-\theta_i^2e^{-\mu_i(s_F-s_H)}
+\right]>0,
+\end{equation}
+because $s_F-s_H=(s_R-s_H)+r\theta_j\ge s_R-s_H$. Thus Region I contains at most one local minimum.
+
+In Region II, direct differentiation gives
+\begin{align}
+f_{ij}'''(r)
+&=
+-\frac{\mu_i\mu_j}{\mu_i+\mu_j}
+\Big[
+\mu_j(\theta_i+\theta_j)^3e^{-\mu_j(s_H-s_R)} \notag\\
+&\qquad\qquad+
+\mu_i\theta_i^3e^{-\mu_i(s_F-s_H)}
+\Big]<0.
+\end{align}
+Hence $D(r)=f_{ij}'(r)$ is strictly concave in Region II and can have at most one negative-to-positive zero crossing, which is the only possible local minimum in that region. In Region III, \eqref{eq:DIII} shows that the derivative sign changes only at $r_0$. Finally, Lemma~\ref{lem:global_descent} excludes any minimum on the left of $r_0$. Therefore, the latency curve is single-valley, and the unconstrained minimum $\widehat r_{ij}$ is unique.
+
+It remains to locate this unique point. If $m_i\theta_i\ge m_j\theta_j$, the feasible interval starts in Region III, and the unique stationary point is $r_0$. If $m_i\theta_i<m_j\theta_j$, Region I starts with
+\begin{equation}
+D(0)=
+-\theta_j+
+\frac{\mu_j}{\mu_i+\mu_j}
+\theta_j e^{-\mu_i(m_j\theta_j-m_i\theta_i)}<0.
+\end{equation}
+Since Region I is strictly convex, the sign of $D(r_L)$ decides whether the unique negative-to-positive crossing occurs in Region I or at its boundary. If $D(r_L)<0$, the minimum is not in Region I. By Lemma~\ref{lem:global_descent}, the derivative remains negative before $r_0$; thus if $r_0<r_R$, the unique crossing lies in Region II, while if $r_0\ge r_R$, the minimum is reached in Region III at $r_0$. Projecting the unique unconstrained minimum onto $[0,m_j]$ gives \eqref{eq:optimal_projection}.
+\end{proof}
+
+After computing $r_{ij}^*$, the latency weight of directed link $(i,j)$ is
+\begin{equation}
+    w_{ij}=f_{ij}(r_{ij}^*).
+\end{equation}
+Since the direction matters, both $(i,j)$ and $(j,i)$ are evaluated. For an undirected pair $\{i,j\}$, we keep the better direction:
+\begin{equation}
+    w_{\{i,j\}}=\min\{w_{ij},w_{ji}\}.
+    \label{eq:undirected_weight}
+\end{equation}
+
+The pairing problem is then formulated as a bottleneck perfect matching problem. For a threshold $\omega$, define the threshold graph
+\begin{equation}
+    G_\omega=
+    (\mathcal{D},\{\{i,j\}:w_{\{i,j\}}\le \omega\}).
+\end{equation}
+The property that $G_\omega$ contains a perfect matching is monotone in $\omega$. Therefore, the minimum feasible threshold can be found by binary search, and each feasibility test is solved by Edmonds' Blossom algorithm. Algorithm~\ref{alg:redundancy_pairing} summarizes the redundancy and pairing update.
+
+\begin{algorithm}[t]
+\caption{Optimal Redundancy and Bottleneck Pairing}
+\label{alg:redundancy_pairing}
+\begin{algorithmic}[1]
+\REQUIRE Candidate link set $\mathcal{E}_0$, parameters $\{m_i,\theta_i,\mu_i\}$.
+\ENSURE Pairing set $\mathcal{E}$ and redundancy matrix $R$.
+\FOR{each directed feasible link $(i,j)\in\mathcal{E}_0$}
+    \STATE Compute $r_0$ by \eqref{eq:r0}.
+    \IF{$m_j\le r_0$}
+        \STATE Set $r_{ij}^*=m_j$.
+    \ELSIF{$m_i\theta_i\ge m_j\theta_j$}
+        \STATE Set $r_{ij}^*=r_0$.
+    \ELSE
+        \STATE Compute $r_L$, $r_R$, and $D(r_L)$ by \eqref{eq:region_boundaries} and \eqref{eq:DL}.
+        \IF{$D(r_L)>0$}
+            \STATE Solve $D_I(r)=0$ over $(0,r_L)$ and set the root as $r_{ij}^*$.
+        \ELSIF{$D(r_L)=0$}
+            \STATE Set $r_{ij}^*=r_L$.
+        \ELSIF{$r_0<r_R$}
+            \STATE Solve $D_{II}(r)=0$ over $(r_L,r_R)$ and set the root as $r_{ij}^*$.
+        \ELSE
+            \STATE Set $r_{ij}^*=r_0$.
+        \ENDIF
+        \STATE Project $r_{ij}^*\leftarrow\min\{m_j,r_{ij}^*\}$.
+    \ENDIF
+    \STATE Compute $w_{ij}=f_{ij}(r_{ij}^*)$ from the closed-form latency expression.
+\ENDFOR
+\STATE For each unordered pair $\{i,j\}$, keep the direction with smaller weight.
+\STATE Binary search the smallest $\omega$ such that $G_\omega$ has a perfect matching.
+\STATE Run Blossom on the final threshold graph and output the corresponding pairing and redundancy values.
+\end{algorithmic}
+\end{algorithm}
+
+\section{Simulation Results}
+
+\section{Conclusion}
+
+\end{document}

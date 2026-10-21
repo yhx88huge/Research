@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面向 Agentic AI 场景的即时弹性沙箱调度机制研究</title>
+<style>
+  :root {
+    --primary: #1a4f8b;
+    --secondary: #2c7be5;
+    --accent: #e6f0fa;
+    --bg: #fafbfc;
+    --card: #ffffff;
+    --border: #e1e8ef;
+    --text: #2d3748;
+    --muted: #6b7280;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  .hero {
+    background: linear-gradient(135deg, #1a4f8b 0%, #2c7be5 100%);
+    color: #fff;
+    padding: 64px 0 48px;
+    margin-bottom: 32px;
+  }
+  .hero h1 { font-size: 30px; font-weight: 700; line-height: 1.3; margin-bottom: 12px; }
+  .hero .subtitle { font-size: 16px; opacity: 0.9; margin-bottom: 20px; }
+  .hero .meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; opacity: 0.85; }
+  .hero .meta span { background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 12px; }
+
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 32px;
+  }
+  .toc h2 { font-size: 18px; color: var(--primary); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+  .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 16px; }
+  .toc a { color: var(--text); text-decoration: none; padding: 4px 0; display: block; }
+  .toc a:hover { color: var(--secondary); text-decoration: underline; }
+  .toc .num { color: var(--secondary); font-weight: 600; margin-right: 8px; }
+
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+  section h2 {
+    font-size: 22px;
+    color: var(--primary);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent);
+  }
+  section h3 { font-size: 18px; color: var(--text); margin: 24px 0 12px; }
+  section h4 { font-size: 16px; color: var(--secondary); margin: 20px 0 8px; }
+  section p { margin-bottom: 12px; }
+  section ul, section ol { margin: 12px 0 12px 24px; }
+  section li { margin-bottom: 6px; }
+
+  strong { color: var(--primary); font-weight: 600; }
+  em { color: var(--secondary); font-style: normal; font-weight: 500; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th { background: var(--primary); color: #fff; padding: 10px 12px; text-align: left; font-weight: 600; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--accent); }
+  tr:hover td { background: #d6e4f5; }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 16px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    white-space: pre;
+  }
+  code { font-family: "Cascadia Code", "Fira Code", Consolas, monospace; }
+  p code, li code { background: var(--accent); color: var(--primary); padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+
+  blockquote {
+    border-left: 4px solid var(--secondary);
+    background: var(--accent);
+    padding: 12px 20px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 16px 0; }
+  .card { background: var(--accent); border-left: 4px solid var(--secondary); padding: 16px 20px; border-radius: 0 8px 8px 0; }
+  .card h4 { margin-top: 0; }
+  .card .tag { display: inline-block; background: var(--secondary); color: #fff; padding: 2px 10px; border-radius: 10px; font-size: 11px; margin-bottom: 8px; }
+
+  .recommend-box {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+    border: 1px solid #ffc107;
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+
+  .footer { text-align: center; padding: 32px 0; color: var(--muted); font-size: 13px; }
+
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    section { break-inside: avoid; border: 1px solid #ccc; }
+    .hero { background: #1a4f8b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    pre { background: #f5f5f5 !important; color: #333 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="container">
+    <h1>面向 Agentic AI 场景的即时弹性沙箱调度机制研究</h1>
+    <div class="subtitle">基于 kuasar-sandbox 沙箱加速引擎的池化感知即时弹性调度框架</div>
+    <div class="meta">
+      <span>研究方向：Agentic AI 基础设施</span>
+      <span>关键词：即时弹性、沙箱池化、kuasar-sandbox、约束驱动调度</span>
+      <span>日期：2026-08-14</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="toc">
+  <h2>目录</h2>
+  <div class="toc-grid">
+    <a href="#sec1"><span class="num">一</span>研究背景与意义</a>
+    <a href="#sec2"><span class="num">二</span>国内外研究现状</a>
+    <a href="#sec3"><span class="num">三</span>研究问题与目标</a>
+    <a href="#sec4"><span class="num">四</span>核心技术方案</a>
+    <a href="#sec5"><span class="num">五</span>创新点总结</a>
+    <a href="#sec6"><span class="num">六</span>技术路线</a>
+    <a href="#sec7"><span class="num">七</span>实验方案</a>
+    <a href="#sec8"><span class="num">八</span>论文结构</a>
+    <a href="#sec9"><span class="num">九</span>预期成果</a>
+    <a href="#sec10"><span class="num">十</span>核心参考文献</a>
+  </div>
+</div>
+
+<section id="sec1">
+<h2>一、研究背景与意义</h2>
+
+<h3>1.1 Agentic AI 时代的到来</h3>
+
+<p>2024-2025年，AI 从"对话式"向"代理式"（Agentic）演进，AI Agent 成为大模型落地的核心形态：</p>
+
+<ul>
+<li><strong>AI Agent</strong>：具备自主规划、工具调用、环境交互能力的智能体</li>
+<li><strong>典型场景</strong>：代码生成与执行、数据分析、自动化测试、智能客服、多 Agent 协作</li>
+<li><strong>技术特征</strong>：每个 Agent 任务需要隔离的执行环境（沙箱），任务生命周期短（秒级-分钟级），并发规模大（千级-万级）</li>
+</ul>
+
+<h3>1.2 Agentic 场景的即时弹性需求</h3>
+
+<table>
+<thead><tr><th>需求维度</th><th>传统云原生应用</th><th>Agentic AI 场景</th></tr></thead>
+<tbody>
+<tr><td><strong>启动延迟</strong></td><td>秒级-分钟级可接受</td><td><strong>亚秒级</strong>（用户交互场景，延迟敏感）</td></tr>
+<tr><td><strong>隔离要求</strong></td><td>容器级隔离</td><td><strong>Sandbox 级隔离</strong>（microVM，安全执行不可信代码）</td></tr>
+<tr><td><strong>并发规模</strong></td><td>百级-千级 Pod</td><td><strong>千级-万级 Agent 任务</strong>（突发流量）</td></tr>
+<tr><td><strong>资源模式</strong></td><td>长期运行，资源稳定</td><td><strong>短生命周期</strong>，资源需求多样（CPU/GPU/内存）</td></tr>
+<tr><td><strong>弹性 SLA</strong></td><td>P99 &lt; 30s</td><td><strong>P99 &lt; 5s</strong>（甚至 P95 &lt; 1s）</td></tr>
+</tbody>
+</table>
+
+<blockquote>
+<strong>核心矛盾</strong>：Agentic AI 场景要求<strong>亚秒级</strong>创建隔离沙箱，但现有云原生弹性机制（即使是最先进的约束驱动节点供给方案）仍需 30s-2min 冷启动 VM，无法满足即时弹性需求。
+</blockquote>
+
+<h3>1.3 沙箱池化：破局之道</h3>
+
+<p><strong>沙箱（Sandbox）</strong>是 Agentic AI 的基础设施，提供安全隔离的代码执行环境。主流实现：</p>
+
+<ul>
+<li><strong>Kata Containers / Cloud Hypervisor</strong>：基于 microVM 的轻量级沙箱，启动延迟 50-100ms</li>
+<li><strong>Firecracker</strong>：AWS Lambda 底层技术，启动延迟 &lt; 125ms</li>
+<li><strong>gVisor</strong>：Google 的用户态内核沙箱，启动延迟 50-100ms</li>
+</ul>
+
+<p>但即使是 microVM，从零创建仍需 50-100ms + 镜像拉取 + 环境初始化，整体延迟可达 5-10s。对于 Agentic 场景的即时弹性需求，这仍然不够。</p>
+
+<h3>1.4 kuasar-sandbox 沙箱加速引擎：工程基础</h3>
+
+<p><strong>kuasar-sandbox</strong>（AgentCube 核心引擎）是面向 Agentic AI 场景的沙箱加速平台，已实现四大技术突破，为本研究提供工程基础：</p>
+
+<table>
+<thead><tr><th>技术支柱</th><th>核心能力</th><th>关键指标</th><th>核心手段</th></tr></thead>
+<tbody>
+<tr><td><strong>启动加速</strong></td><td>冷启动 = 恢复（同一套 uffd 机制）</td><td>冷启动 P99 &lt; 500ms<br>快照恢复 P50 &lt; 80ms</td><td>块设备/内存按需加载 + 分层缓存 + 内存统一持有</td></tr>
+<tr><td><strong>存储效率</strong></td><td>内容定义分块 + 收敛加密</td><td>跨镜像去重 &gt; 85%<br>密文层去重 ~23×</td><td>FastCDC 分块 + 从内容派生密钥的收敛加密</td></tr>
+<tr><td><strong>访问性能</strong></td><td>三层缓存 + 纠删码</td><td>L2 命中 &gt; 99.9%<br>L2 尾延迟 P99.9 &lt; 4ms</td><td>L1 本地 SSD → L2 AZ 纠删码集群 → L3 对象存储</td></tr>
+<tr><td><strong>高密度隔离</strong></td><td>两环资源控制</td><td>单节点 &gt; 3,000 沙箱<br>单沙箱底噪 &lt; 60MiB</td><td>气球环 + 节点仲裁环 + eBPF 虚拟交换机（4096 端口/节点）</td></tr>
+</tbody>
+</table>
+
+<blockquote>
+<strong>关键洞察</strong>：kuasar-sandbox 已解决"单个沙箱如何快速启动"的问题（冷启动 &lt; 500ms），但<strong>尚未解决"数千节点聚合为一个逻辑沙箱池后，如何智能调度"的问题</strong>。本研究聚焦的正是从"单机加速"到"集群即时弹性"的调度层空白。
+</blockquote>
+
+<h3>1.5 沙箱池化：从单机加速到集群即时弹性</h3>
+
+<p><strong>沙箱池化（Sandbox Pooling）</strong>在 kuasar-sandbox 单机加速的基础上，进一步通过预创建热沙箱集群消除节点级冷启动，实现亚秒级就绪。但现有方案存在：</p>
+
+<table>
+<thead><tr><th>缺陷</th><th>描述</th><th>后果</th></tr></thead>
+<tbody>
+<tr><td><strong>层级割裂</strong></td><td>沙箱预热、节点预热、网络预热各自独立，无统一调度层编排</td><td>池内资源"有而不可用"</td></tr>
+<tr><td><strong>水位僵化</strong></td><td>池大小静态配置，无法自适应 Agent 任务的突发流量</td><td>要么浪费成本，要么弹性不足</td></tr>
+<tr><td><strong>匹配盲区</strong></td><td>调度器不感知池状态，池内沙箱规格与 Agent 任务需求不匹配</td><td>命中率低，降级为冷启动</td></tr>
+</tbody>
+</table>
+
+<h3>1.6 研究意义</h3>
+
+<table>
+<thead><tr><th>维度</th><th>意义</th></tr></thead>
+<tbody>
+<tr><td><strong>理论价值</strong></td><td>将 Agentic 场景的即时弹性问题形式化为带概率约束的在线资源优化问题，提出沙箱池化感知的分级调度理论框架</td></tr>
+<tr><td><strong>方法价值</strong></td><td>设计自适应沙箱池水位控制算法，在弹性 SLA 与资源成本之间实现帕累托最优</td></tr>
+<tr><td><strong>工程价值</strong></td><td>以 Provider 扩展形式实现，兼容 Kubernetes 生态，可直接落地于华为云 CCE + CubeSandbox</td></tr>
+<tr><td><strong>产业价值</strong></td><td>支撑 AI Agent 大规模商业化落地，解决即时弹性瓶颈</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sec2">
+<h2>二、国内外研究现状</h2>
+
+<h3>2.1 Agentic AI 基础设施</h3>
+<table>
+<thead><tr><th>方向</th><th>代表工作</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td>AI Agent 沙箱平台</td><td>E2B、CubeSandbox、Modal、Fly.io</td><td>专注沙箱能力，未解决即时弹性调度</td></tr>
+<tr><td>Serverless GPU</td><td>Modal、RunPod、Baseten</td><td>GPU 即时弹性，但未与沙箱池化协同</td></tr>
+<tr><td>多 Agent 框架</td><td>AutoGen、CrewAI、LangGraph</td><td>应用层框架，不涉及底层资源调度</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 节点级弹性伸缩</h3>
+<table>
+<thead><tr><th>方向</th><th>代表工作</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td>响应式节点组伸缩</td><td>Kubernetes Cluster Autoscaler</td><td>节点组抽象僵化，扩容延迟 2-5min</td></tr>
+<tr><td>约束驱动节点供给</td><td>AWS/EKS 节点供给器、Azure NAP</td><td>智能选型但仍需冷启动 VM（30s-2min）</td></tr>
+<tr><td>节点合并与漂移</td><td>节点过期/置换/装箱整合机制</td><td>仅优化"缩"方向，不加速"扩"方向</td></tr>
+</tbody>
+</table>
+
+<h3>2.3 沙箱与容器冷启动优化</h3>
+<table>
+<thead><tr><th>方向</th><th>代表工作</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td>微 VM 沙箱</td><td>Firecracker、Kata Containers、Cloud Hypervisor</td><td>启动延迟 50-100ms，但未池化</td></tr>
+<tr><td>沙箱预热池</td><td>E2B Warm Sandboxes、AWS Lambda Provisioned Concurrency</td><td>静态预热，无法自适应 Agent 任务突发</td></tr>
+<tr><td>容器预热池</td><td>Fission、Knative、AWS Lambda Warm Containers</td><td>仅函数级，不涉及节点级协同</td></tr>
+<tr><td>预热不足问题</td><td><em>Pre-Warming is Not Enough</em> (SoCC 2024 Best Paper)</td><td>证明需 opportunistic pre-loading，但仅针对推理场景</td></tr>
+<tr><td>预测驱动调度</td><td><em>Taming Cold Starts</em> (MPC, 2025)、<em>Incendio</em> (2024)</td><td>仅 serverless 函数级，无沙箱/异构资源支持</td></tr>
+</tbody>
+</table>
+
+<h3>2.4 资源池化与预热</h3>
+<table>
+<thead><tr><th>方向</th><th>代表工作</th><th>局限</th></tr></thead>
+<tbody>
+<tr><td>网卡预热池</td><td>华为云 CCI/CCE ENI Warm Pool（30s/1000容器）</td><td>仅网络层，静态配置</td></tr>
+<tr><td>Serverless 资源池</td><td>华为云 CCE Autopilot（CPU/Mem/GPU 池化）</td><td>仅 Serverless 模式，与 K8s 节点调度解耦</td></tr>
+<tr><td>GPU 共享调度</td><td>KubeGPU、KubeShare、NVIDIA MIG/DRA</td><td>不涉及沙箱池化和即时弹性</td></tr>
+</tbody>
+</table>
+
+<h3>2.5 研究空白</h3>
+
+<pre>现有研究分布：
+
+  沙箱/容器级预热 ←─────────────────→ 节点级弹性
+  (Serverless/Sandbox)                (K8s Autoscaler)
+      │                                     │
+      │    ←──── 研 究 空 白 ────→          │
+      │    Agentic 场景的多层池化            │
+      │    统一调度框架（无人覆盖）          │
+      │                                     │
+      └─────────────────────────────────────┘
+         缺乏将沙箱预热、节点预热、网络预热
+         统一编排的即时弹性调度框架，
+         尤其针对 Agentic AI 场景的即时弹性需求</pre>
+
+<p><strong>本文填补的空白</strong>：设计一个面向 Agentic AI 场景的沙箱池化感知即时弹性调度框架，将热沙箱池、热节点池、冷资源层统一建模，与约束驱动的节点供给能力协同，实现分级即时弹性。</p>
+</section>
+
+<section id="sec3">
+<h2>三、研究问题与目标</h2>
+
+<h3>3.1 核心研究问题</h3>
+
+<p><strong>RQ1：Agentic 场景的多层池化资源如何统一建模与调度？</strong></p>
+<ul>
+<li>如何将热沙箱池（L0）、热节点池（L1）、冷资源层（L2）抽象为统一的调度域？</li>
+<li>调度器如何在沙箱池命中率和资源效率之间做最优决策？</li>
+</ul>
+
+<p><strong>RQ2：沙箱池水位如何自适应控制以平衡成本与即时弹性 SLA？</strong></p>
+<ul>
+<li>如何形式化 Agentic 场景的即时弹性 SLA（如 P99 &lt; 5s）？</li>
+<li>如何基于 Agent 任务负载预测动态调整各层池水位？</li>
+</ul>
+
+<p><strong>RQ3：如何与约束驱动的节点供给架构无缝集成？</strong></p>
+<ul>
+<li>如何在不 fork 上游的前提下，以扩展形式接入沙箱池化能力？</li>
+<li>如何与节点合并/漂移/过期等已有机制协同？</li>
+</ul>
+
+<h3>3.2 研究目标</h3>
+
+<p>设计 <strong>PAES (Pool-Aware Elastic Scheduling)</strong> 框架，面向 Agentic AI 场景实现即时弹性沙箱调度：</p>
+
+<table>
+<thead><tr><th>目标</th><th>指标</th></tr></thead>
+<tbody>
+<tr><td>即时弹性</td><td>Agent 任务 P50 沙箱就绪延迟 &lt; 1s，P99 &lt; 5s</td></tr>
+<tr><td>成本可控</td><td>池资源利用率 &gt; 70%，总成本 &lt; 纯按需方案的 1.5x</td></tr>
+<tr><td>生态兼容</td><td>以 Provider 扩展实现，兼容 Kubernetes 标准 CRD</td></tr>
+<tr><td>异构支持</td><td>支持 CPU/GPU/大内存等多规格沙箱池化</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sec4">
+<h2>四、核心技术方案</h2>
+
+<h3>4.1 整体架构</h3>
+
+<pre>                    ┌──────────────────────────────────────┐
+                    │   Constraint-Driven Provisioner      │
+                    │   (保留约束求解 + 实例选型能力)         │
+                    └───────────┬──────────────────────────┘
+                                │ 调度决策
+                    ┌───────────▼──────────────────────────┐
+                    │   Pool-Aware Scheduling Layer (PASL)  │ ← 核心创新
+                    │   分级匹配 + 池感知决策               │
+                    └───┬──────────┬──────────┬───────────┘
+                        │          │          │
+              ┌─────────▼┐  ┌──────▼─────┐ ┌──▼──────────┐
+              │  L0: 热沙箱 │  │ L1: 热节点  │ │ L2: 冷创建   │
+              │  Pool      │  │ Pool       │ │ Provision   │
+              │  &lt; 500ms   │  │ &lt; 5s       │ │ 30s-2min    │
+              │ (恢复&lt;80ms)│  │(ENI预热就绪)│ │ (约束驱动)   │
+              └────────────┘  └───────────┘ └─────────────┘
+                        │          │          │
+                    ┌───▼──────────▼──────────▼───────────┐
+                    │  Adaptive Pool Manager (APM)          │ ← 核心创新
+                    │  Agent 任务预测 + 水位优化 + 池补充    │
+                    └──────────────────────────────────────┘
+                                │
+                    ┌───────────▼──────────────────────────┐
+                    │  kuasar-sandbox 沙箱加速引擎          │ ← 工程基础
+                    │  启动加速 | 存储效率 | 访问性能 | 密度  │
+                    │  uffd按需加载 | FastCDC去重 | 三层缓存  │
+                    │  两环资源控制 | eBPF vswitch           │
+                    └──────────────────────────────────────┘</pre>
+
+<p><strong>与 kuasar-sandbox 的关系</strong>：kuasar-sandbox 提供单机沙箱加速能力（冷启动 &lt; 500ms、恢复 &lt; 80ms、单节点 3000+ 沙箱），本研究在其之上构建<strong>集群级池化调度层</strong>，将数千节点聚合为一个逻辑沙箱池，实现跨节点的即时弹性。</p>
+
+<h3>4.2 三层池化模型</h3>
+
+<table>
+<thead><tr><th>层级</th><th>资源形态</th><th>就绪时间</th><th>池化对象</th><th>成本模型</th></tr></thead>
+<tbody>
+<tr><td><strong>L0: 热沙箱池</strong></td><td>预创建的 microVM Sandbox（Kata/Cloud Hypervisor），含预拉取镜像 + 预初始化环境</td><td>&lt; 1s</td><td>Sandbox 运行时 + 镜像层 + 环境配置</td><td>中（仅 runtime 内存开销）</td></tr>
+<tr><td><strong>L1: 热节点池</strong></td><td>预 provisioned 节点，kubelet 就绪 + ENI 预热 + 容器网络预热</td><td>&lt; 5s</td><td>多规格分桶（通用/GPU/大内存）</td><td>高（完整 ECS 成本）</td></tr>
+<tr><td><strong>L2: 冷创建层</strong></td><td>无预留，约束驱动按需创建</td><td>30s-2min</td><td>全规格族</td><td>低（按需付费）</td></tr>
+</tbody>
+</table>
+
+<h3>4.3 核心算法设计</h3>
+
+<h4>算法 1：沙箱池感知分级匹配算法 (Sandbox Pool-Aware Tiered Matching)</h4>
+
+<pre>输入：Agent 任务的资源需求向量 r = (cpu, mem, gpu, sandbox_type, ...)
+输出：调度决策 (层级, 目标资源)
+
+1. 提取 Agent 任务资源约束 r
+2. FOR layer ∈ {L0, L1, L2}:
+     IF layer 有可用资源:
+       candidate_set = Match(r, layer.pool, ε)   // ε-近似匹配
+       IF candidate_set ≠ ∅:
+         target = SelectOptimal(candidate_set, r)  // 最小浪费选择
+         RETURN (layer, target)
+3. RETURN (L2, CreateOnDemand(r))  // 降级为冷创建
+4. 异步触发 APM 补充 L0/L1 水位
+
+ε-近似匹配定义：
+  Match(r, pool, ε) = {p ∈ pool | ∀i: p.cap_i ≥ r.req_i ∧ waste(p, r) ≤ ε}
+  其中 waste(p, r) = Σ_i (p.cap_i - r.req_i) / p.cap_i</pre>
+
+<p><strong>理论贡献</strong>：证明在给定 ε 下，分级匹配算法的竞争比上界，以及 ε 与命中率/浪费率的 trade-off 边界。</p>
+
+<h4>算法 2：约束驱动的自适应沙箱池水位控制</h4>
+
+<p>形式化为带概率约束的在线优化问题：</p>
+
+<pre>min  Σ_t  C_pool(w_t)                              // 最小化池持有成本
+s.t. P(cold_start_t | w_t, λ_t) ≤ ε              // 冷启动概率约束
+     w_min ≤ w_t ≤ w_max                          // 水位上下界
+     w_t = f(λ̂_t)                                 // 水位由预测 Agent 任务到达率决定
+
+其中：
+  C_pool(w) = α·|L0(w)| + β·|L1(w)|              // 各层池持有成本
+  λ_t = 未来 t 时刻的 Agent 任务到达率（需预测）
+  λ̂_t = Predict(history, time_features)          // 预测模块
+  P(cold_start) = P(λ_t &gt; capacity(w_t))          // 泊松到达假设</pre>
+
+<p><strong>求解方案</strong>：</p>
+<ul>
+<li><strong>方案 A（理论）</strong>：基于斯洛博丁模型推导最优水位闭式解</li>
+<li><strong>方案 B（实用）</strong>：基于 LSTM 负载预测 + 在线梯度下降</li>
+<li><strong>方案 C（高级）</strong>：强化学习（状态=当前水位+预测，动作=调整水位，奖励=命中率-成本）</li>
+</ul>
+
+<h4>算法 3：池感知节点整合 (Pool-Aware Consolidation)</h4>
+
+<p>扩展现有节点合并/漂移/过期机制：</p>
+
+<pre>原有行为：低利用率节点 → 驱逐 Pod → 删除节点
+PAES 行为：低利用率节点 → 驱逐 Pod → 回收到 L1 池（而非删除）
+                                        ↓
+                              池水位已满? → 释放到 L2（真正删除）
+                              池水位不足? → 保留为热节点</pre>
+
+<p><strong>优势</strong>：缩容时不浪费已 provisioned 的节点，直接转为池化资源，下次扩容可秒级复用。</p>
+
+<h3>4.4 与 CCE + CubeSandbox + kuasar-sandbox 的联动</h3>
+
+<table>
+<thead><tr><th>已有能力</th><th>PAES 联动方式</th></tr></thead>
+<tbody>
+<tr><td><strong>kuasar-sandbox 启动加速</strong>（冷启动 = 恢复，同一套 uffd 机制）</td><td>L0 热沙箱池直接复用 kuasar-sandbox 快照恢复能力，池内沙箱就绪 P50 &lt; 80ms</td></tr>
+<tr><td><strong>kuasar-sandbox 三层缓存</strong>（L1 SSD → L2 AZ EC → L3 OBS）</td><td>APM 根据预测 Agent 任务密度预取镜像到 L1；跨节点共享缓存域扩大 8×</td></tr>
+<tr><td><strong>kuasar-sandbox K8s 集成</strong>（占位 Pod + 快慢资源分离 + SandboxPoolTemplate CRD）</td><td>PAES 复用占位 Pod 做池资源锁定，避免 K8s 调度器抢占池内沙箱；快慢资源分离让 L0 池仅占"慢"资源配额，不影响主负载</td></tr>
+<tr><td><strong>kuasar-sandbox 超节点缓存</strong>（8 节点集群，镜像拉起 &lt; 50ms）</td><td>L1 热节点池扩容时自动加入超节点缓存域，新节点首沙箱启动 &lt; 100ms</td></tr>
+<tr><td><strong>CubeSandbox</strong>（华为云沙箱平台）</td><td>L0 池基于 CubeSandbox 的 microVM 能力构建，对外暴露统一 Sandbox API</td></tr>
+<tr><td><strong>ENI Warm Pool</strong>（ENI 预挂载）</td><td>L1 节点池创建时自动启用；ENI 预热数量由 APM 根据预测 Agent 任务密度动态调整</td></tr>
+<tr><td><strong>容器网卡动态预热</strong></td><td>从静态按节点规格上限预热 → 改为按预测 Agent 任务密度自适应预热</td></tr>
+<tr><td><strong>Autopilot 资源池化</strong></td><td>L0 沙箱池复用 Autopilot 的资源池预热基础设施</td></tr>
+</tbody>
+</table>
+
+<blockquote>
+<strong>K8s 原生集成的关键</strong>：kuasar-sandbox 已实现 <strong>SandboxPoolTemplate / SandboxPool CRD</strong> + <strong>占位 Pod</strong> 机制，PAES 在此基础上仅需扩展 <code>PoolPolicy</code> CRD 描述水位策略，无需 fork 上游 K8s 调度器，以扩展形式接入池化能力。
+</blockquote>
+
+<h3>4.5 GPU 沙箱池化（Agentic AI 特化）</h3>
+
+<pre>Agentic AI 场景的 GPU 沙箱挑战：
+├── GPU 实例成本高（A100 ~¥50/h），池化成本压力大
+├── CUDA runtime 初始化 ~10-30s
+├── 模型加载（LLM）可达分钟级
+├── MIG 分片后难以动态调整
+└── 多 Agent 并发 GPU 任务，需要分时复用
+
+GPU Sandbox Pool 方案：
+├── 预创建 GPU Sandbox + 预加载 CUDA runtime → 消除初始化延迟
+├── 模型预热池：预加载热门模型（Llama/Qwen）到显存 → 消除模型加载延迟
+├── MIG 感知分桶：按 1g.5gb / 2g.10gb / 3g.20gb 等分片规格分桶
+└── 分时复用：推理空闲时释放 GPU 给其他 Agent 任务</pre>
+</section>
+
+<section id="sec5">
+<h2>五、创新点总结</h2>
+
+<table>
+<thead><tr><th>#</th><th>创新点</th><th>学术价值</th><th>工程价值</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>面向 Agentic AI 的多层沙箱池化模型</strong></td><td>首次将热沙箱池、热节点池、冷资源层统一建模为分级弹性调度域，填补沙箱级预热与节点级弹性之间的研究空白</td><td>实现分级即时弹性（&lt;500ms / &lt;5s / 30s+）</td></tr>
+<tr><td>2</td><td><strong>沙箱池感知分级匹配算法</strong></td><td>证明 ε 与命中率/浪费率的 trade-off 边界，提出在线分级匹配算法及其竞争比分析</td><td>池命中率 &gt; 80%，资源浪费 &lt; 15%</td></tr>
+<tr><td>3</td><td><strong>概率约束驱动的自适应沙箱池水位控制</strong></td><td>将 Agentic 场景的即时弹性 SLA 形式化为概率约束优化问题，提出基于 Agent 任务预测的在线求解算法</td><td>池利用率 &gt; 70%，冷启动率 &lt; 15%</td></tr>
+<tr><td>4</td><td><strong>池感知节点整合机制</strong></td><td>扩展节点合并/漂移/过期机制，实现缩容→池化回收→扩容秒级复用的闭环</td><td>缩容不浪费已 provisioned 节点</td></tr>
+<tr><td>5</td><td><strong>GPU 沙箱池化特化</strong></td><td>GPU 分时复用 + 模型预热池，将 GPU 沙箱即时弹性从分钟级降至秒级</td><td>支撑 Agentic AI 的 GPU 推理即时弹性</td></tr>
+</tbody>
+</table>
+
+<h3>5.1 基于 kuasar-sandbox 的技术竞争力</h3>
+
+<p>本研究以 <strong>kuasar-sandbox 沙箱加速引擎</strong>为工程基础，继承其四大技术支柱，在此基础上构建集群级池化调度能力：</p>
+
+<table>
+<thead><tr><th>技术支柱</th><th>kuasar-sandbox 能力（单机）</th><th>本研究的扩展（集群）</th></tr></thead>
+<tbody>
+<tr><td><strong>启动加速</strong></td><td>冷启动 = 恢复（同一套 uffd 机制）<br>P99 &lt; 500ms · P50 &lt; 80ms</td><td>池感知调度：优先从热沙箱池分配，避免冷启动<br>跨节点快照恢复：任意节点恢复任意快照</td></tr>
+<tr><td><strong>存储效率</strong></td><td>内容定义分块（FastCDC）+ 收敛加密<br>跨镜像去重 &gt; 85% · 密文层去重 ~23×</td><td>池级镜像缓存：热沙箱预加载高频 Agent 镜像<br>跨节点共享缓存：超节点集群缓存域扩大 8×</td></tr>
+<tr><td><strong>访问性能</strong></td><td>三层缓存（L1 SSD → L2 AZ EC → L3 OBS）<br>L2 命中 &gt; 99.9% · P99.9 &lt; 4ms</td><td>池感知缓存预热：根据 Agent 任务预测预取镜像<br>超节点共享缓存池：8 节点集群全量镜像缓存</td></tr>
+<tr><td><strong>高密度隔离</strong></td><td>两环资源控制（气球环 + 节点仲裁环）<br>单节点 &gt; 3,000 沙箱 · 底噪 &lt; 60MiB</td><td>池级密度优化：跨节点负载均衡，避免局部热点<br>占位 Pod 资源锁定：快慢资源分离，K8s 原生集成</td></tr>
+</tbody>
+</table>
+
+<h3>5.2 与业界方案的竞争力对比</h3>
+
+<table>
+<thead><tr><th>维度</th><th>E2B</th><th>Modal</th><th>kuasar-sandbox（本研究）</th></tr></thead>
+<tbody>
+<tr><td><strong>冷启动延迟</strong></td><td>~500ms-1s</td><td>~300-800ms</td><td><strong>P99 &lt; 500ms · 恢复 P50 &lt; 80ms</strong></td></tr>
+<tr><td><strong>单节点密度</strong></td><td>~200-500 沙箱</td><td>~500-1000 沙箱</td><td><strong>&gt; 3,000 沙箱 · 底噪 &lt; 60MiB</strong></td></tr>
+<tr><td><strong>存储效率</strong></td><td>未公开</td><td>未公开</td><td><strong>跨镜像去重 &gt; 85% · 密文层去重 ~23×</strong></td></tr>
+<tr><td><strong>缓存架构</strong></td><td>未公开</td><td>未公开</td><td><strong>三层缓存 + 纠删码 · L2 命中 &gt; 99.9%</strong></td></tr>
+<tr><td><strong>K8s 集成</strong></td><td>独立平台</td><td>独立平台</td><td><strong>原生 K8s CRD · 占位 Pod · 混部友好</strong></td></tr>
+<tr><td><strong>池化调度</strong></td><td>静态预热池</td><td>静态预热池</td><td><strong>自适应水位控制 · 池感知分级匹配</strong></td></tr>
+<tr><td><strong>超节点缓存</strong></td><td>不支持</td><td>不支持</td><td><strong>8 节点集群 · 镜像拉起 &lt; 50ms</strong></td></tr>
+</tbody>
+</table>
+
+<blockquote>
+<strong>核心竞争力</strong>：kuasar-sandbox 在单机层面已实现业界领先的沙箱加速能力（冷启动 &lt; 500ms、单节点 3000+ 沙箱、三层缓存 99.9% 命中），本研究在此基础上构建<strong>集群级池化调度层</strong>，填补从"单机加速"到"集群即时弹性"的调度空白，形成端到端的 Agentic AI 即时弹性解决方案。
+</blockquote>
+</section>
+
+<section id="sec6">
+<h2>六、技术路线</h2>
+
+<pre>Phase 1: 理论研究 (3个月)
+  ├── 文献综述：Agentic AI 基础设施、沙箱池化、即时弹性调度、GPU 共享
+  ├── 问题建模：将 Agentic 场景的即时弹性形式化为带概率约束的在线优化问题
+  ├── 算法设计：沙箱池感知匹配 + 自适应水位控制 + 池感知整合
+  └── 竞品分析：E2B、CubeSandbox、Modal 等 Agentic 平台对比
+
+Phase 2: 系统设计 (3个月)
+  ├── PAES 整体架构设计
+  ├── 三层池化 CRD 设计（SandboxPool / WarmNodePool / PoolPolicy）
+  ├── 调度算法详细设计
+  ├── 自适应水位控制器设计
+  └── GPU 沙箱池化方案设计
+
+Phase 3: 原型实现 (4个月)
+  ├── 基于 Kubernetes 节点供给框架扩展（Go）
+  ├── 在华为云 CCE + CubeSandbox 上实现 L0/L1/L2 三层池
+  ├── 集成 CCE ENI Warm Pool + 容器网卡动态预热
+  ├── 实现 APM 预测模块（LSTM）+ 水位优化器
+  └── 集成 GPU 沙箱池（MIG 分片 + 模型预热）
+
+Phase 4: 实验评估 (3个月)
+  ├── 基准测试：对比 E2B / CubeSandbox / PAES
+  ├── 消融实验：去掉预测 / 去掉 L0 / 去掉池感知整合
+  ├── 场景测试：单 Agent 任务、多 Agent 并发、GPU 推理、混合负载
+  ├── 规模测试：100/500/1000 节点集群
+  └── 成本分析：总成本 vs 纯按需方案</pre>
+</section>
+
+<section id="sec7">
+<h2>七、实验方案</h2>
+
+<h3>7.1 实验环境</h3>
+<table>
+<thead><tr><th>组件</th><th>配置</th></tr></thead>
+<tbody>
+<tr><td>集群</td><td>华为云 CCE Turbo + CubeSandbox + kuasar-sandbox，100-1000 节点</td></tr>
+<tr><td>基线 1</td><td>E2B（业界领先 Agentic 沙箱平台）</td></tr>
+<tr><td>基线 2</td><td>CubeSandbox 原生方案（无池化）</td></tr>
+<tr><td>基线 3</td><td>CCE 现有节点池 + ENI Warm Pool</td></tr>
+<tr><td>基线 4</td><td>kuasar-sandbox 单机加速（无集群池化，验证单机→集群的增量价值）</td></tr>
+<tr><td>实现</td><td>PAES (Go)，以 Provider 扩展形式接入</td></tr>
+<tr><td>负载</td><td>合成 Agent 任务负载（基于真实 Agent 应用场景建模）</td></tr>
+</tbody>
+</table>
+
+<blockquote>
+<strong>基线 4 的关键意义</strong>：kuasar-sandbox 单机已实现冷启动 P99 &lt; 500ms、单节点 3000+ 沙箱。基线 4 vs PAES-Full 的对比正是为了证明<strong>"单机加速 ≠ 集群即时弹性"</strong>——池感知调度在跨节点突发流量下的增量价值。
+</blockquote>
+
+<h3>7.2 评估指标体系</h3>
+<table>
+<thead><tr><th>类别</th><th>指标</th><th>定义</th><th>目标</th></tr></thead>
+<tbody>
+<tr><td><strong>延迟</strong></td><td>沙箱就绪延迟 P50</td><td>Agent 任务提交 → Sandbox Running（P50）</td><td>&lt; 1s</td></tr>
+<tr><td></td><td>沙箱就绪延迟 P99</td><td>Agent 任务提交 → Sandbox Running（P99）</td><td>&lt; 5s</td></tr>
+<tr><td><strong>效率</strong></td><td>沙箱池命中率</td><td>L0+L1 直接满足的 Agent 任务占比</td><td>&gt; 80%</td></tr>
+<tr><td></td><td>资源利用率</td><td>池内实际使用 / 总预留</td><td>&gt; 70%</td></tr>
+<tr><td></td><td>冷启动率</td><td>降级到 L2 的 Agent 任务占比</td><td>&lt; 15%</td></tr>
+<tr><td><strong>成本</strong></td><td>成本效率比</td><td>PAES 总成本 / 纯按需方案成本</td><td>&lt; 1.5x</td></tr>
+<tr><td></td><td>ENI 预热命中率</td><td>热节点上无需等待 ENI 的任务占比</td><td>&gt; 95%</td></tr>
+<tr><td><strong>预测</strong></td><td>水位预测误差</td><td>预测池需求 vs 实际需求的 MAPE</td><td>&lt; 20%</td></tr>
+</tbody>
+</table>
+
+<h3>7.3 对比实验设计</h3>
+<table>
+<thead><tr><th>方案</th><th>说明</th><th>验证目标</th></tr></thead>
+<tbody>
+<tr><td><strong>Baseline-E2B</strong></td><td>E2B 沙箱平台（业界领先）</td><td>商业方案基线</td></tr>
+<tr><td><strong>Baseline-CubeSandbox</strong></td><td>CubeSandbox 原生方案（无池化）</td><td>华为云现有方案</td></tr>
+<tr><td><strong>Baseline-Warm</strong></td><td>约束驱动 + 静态节点池预热</td><td>CCE 现有方案</td></tr>
+<tr><td><strong>PAES-Full</strong></td><td>三层池化 + 自适应水位（完整方案）</td><td>本方案</td></tr>
+<tr><td><strong>PAES-NoPredict</strong></td><td>去掉预测模块，用静态水位</td><td>消融：预测的价值</td></tr>
+<tr><td><strong>PAES-NoL0</strong></td><td>去掉 L0 沙箱池，仅 L1+L2</td><td>消融：L0 的价值</td></tr>
+<tr><td><strong>PAES-NoConsol</strong></td><td>去掉池感知整合</td><td>消融：整合回收的价值</td></tr>
+</tbody>
+</table>
+
+<h3>7.4 场景覆盖</h3>
+<table>
+<thead><tr><th>场景</th><th>特征</th><th>验证目标</th></tr></thead>
+<tbody>
+<tr><td>单 Agent 任务</td><td>低并发，长生命周期</td><td>基础弹性能力</td></tr>
+<tr><td>多 Agent 并发</td><td>瞬间 1000+ Agent 任务</td><td>极端弹性速度</td></tr>
+<tr><td>周期波动</td><td>日/周周期性 Agent 任务</td><td>预测模型准确性</td></tr>
+<tr><td>GPU 推理</td><td>GPU 密集 + 模型加载</td><td>GPU 沙箱池化效果</td></tr>
+<tr><td>混合负载</td><td>CPU/GPU/内存混合 Agent 任务</td><td>多层池协同</td></tr>
+<tr><td>长尾请求</td><td>稀有规格 Agent 任务</td><td>L2 降级 + 池补充</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sec8">
+<h2>八、论文结构</h2>
+<table>
+<thead><tr><th>章</th><th>标题</th><th>核心内容</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>绪论</td><td>Agentic AI 背景、问题、贡献、组织结构</td></tr>
+<tr><td>2</td><td>相关工作</td><td>Agentic AI 基础设施、沙箱池化、即时弹性调度、GPU 共享</td></tr>
+<tr><td>3</td><td>问题定义与形式化</td><td>Agentic 场景即时弹性 SLA 形式化、多层池化模型、优化问题建模</td></tr>
+<tr><td>4</td><td>PAES 框架设计</td><td>整体架构、三层池化模型、CRD 设计</td></tr>
+<tr><td>5</td><td>沙箱池感知调度算法</td><td>ε-近似匹配、分级决策、与约束驱动供给集成、池感知整合</td></tr>
+<tr><td>6</td><td>自适应水位控制</td><td>Agent 任务预测模型、概率约束优化、在线求解算法</td></tr>
+<tr><td>7</td><td>实现与评估</td><td>原型实现、对比实验、消融实验、场景测试</td></tr>
+<tr><td>8</td><td>总结与展望</td><td>贡献总结、未来方向</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sec9">
+<h2>九、预期成果</h2>
+<table>
+<thead><tr><th>成果类型</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><strong>理论贡献</strong></td><td>面向 Agentic AI 的多层沙箱池化模型；沙箱池感知匹配算法及其竞争比分析；概率约束驱动的自适应水位优化</td></tr>
+<tr><td><strong>系统贡献</strong></td><td>PAES 框架原型（Go，~10k LOC）；三层沙箱池化 CRD 规范；CCE + CubeSandbox 集成方案</td></tr>
+<tr><td><strong>实验贡献</strong></td><td>在 100-1000 节点规模上验证 P50 &lt; 1s / P99 &lt; 5s 的即时弹性；池命中率 &gt; 80%；成本 &lt; 1.5x</td></tr>
+<tr><td><strong>学术发表</strong></td><td>目标投稿：OSDI / SOSP / EuroSys / SoCC / NSDI</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="sec10">
+<h2>十、核心参考文献</h2>
+<table>
+<thead><tr><th>类别</th><th>文献</th><th>关联</th></tr></thead>
+<tbody>
+<tr><td>Agentic AI</td><td>E2B Documentation、CubeSandbox 技术白皮书</td><td>Agentic 沙箱平台</td></tr>
+<tr><td>沙箱加速引擎</td><td><strong>kuasar-sandbox / AgentCube 技术交流</strong>（华为云，2026-07）</td><td>本研究工程基础：启动加速、存储效率、访问性能、高密度隔离</td></tr>
+<tr><td>沙箱技术</td><td>Kata Containers、Cloud Hypervisor、Firecracker</td><td>microVM 沙箱基础设施</td></tr>
+<tr><td>预热不足</td><td><em>Pre-Warming is Not Enough</em> (SoCC 2024 Best Paper)</td><td>证明预热不够，需 opportunistic loading</td></tr>
+<tr><td>预测调度</td><td><em>Taming Cold Starts: Proactive Serverless Scheduling with MPC</em> (2025)</td><td>预测驱动调度</td></tr>
+<tr><td>GPU 共享</td><td><em>KubeGPU: Efficient Sharing and Isolation for GPU Management</em> (IPDPS)</td><td>GPU 调度基础</td></tr>
+<tr><td>CCE 能力</td><td>华为云 CCE ENI Warm Pool / 容器网卡动态预热 / Autopilot 资源池化</td><td>工程基础</td></tr>
+<tr><td>弹性综述</td><td><em>Elasticity in Cloud Computing: State of the Art</em> (ACM Computing Surveys)</td><td>问题定义</td></tr>
+</tbody>
+</table>
+
+<blockquote>
+<strong>总结</strong>：这个课题的核心创新在于<strong>面向 Agentic AI 场景，将多层沙箱池化与约束驱动的节点供给能力协同，以自适应水位控制平衡即时弹性 SLA 与资源成本，实现分级即时弹性</strong>。理论上有在线优化和近似算法的深度，工程上有 CCE + CubeSandbox 落地路径，学术上填补了沙箱级预热与节点级弹性之间的研究空白，紧跟 Agentic AI 基础设施研究热点。
+</blockquote>
+</section>
+
+<div class="footer">
+  <p>硕士论文课题构思 · 2026-08-14 · Agentic AI × 沙箱池化 × 即时弹性</p>
+</div>
+
+</div>
+</body>
+</html>

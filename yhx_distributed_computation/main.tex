@@ -1,0 +1,393 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{algorithm,algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{subfig}
+\usepackage{enumerate}
+% 定义定理环境
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}     % 与定理共享编号序列
+\newtheorem{corollary}[theorem]{Corollary}
+% \renewenvironment{proof}{\begin{proof}\indent}{\end{proof}}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+\title{Mitigating Stragglers in Heterogeneous CPNs through Adaptive Redundant Computing}
+\title{Data Parallelism Adaptive Redundant Computing in Latency-Aware Computing Power Networks}
+\author{Huixiang Yang, Wei Wang$^{\ast}$, Xinglin Yang\\College of Information Science and Electronic Engineering\\Zhejiang University, Hangzhou 310027, P.R. China\\$^\ast$Email: wangw@zju.edu.cn}
+\maketitle
+\begin{abstract}
+In the context of Computing Power Networks (CPNs), distributed computing is critical to address the resource limitations of single machines for large-scale deep learning models. However, dynamic server computing capabilities due to hardware heterogeneity and network fluctuations cause straggler-induced latency and inefficient task allocation, leading to load imbalance. In this paper, we focus on task allocation in data parallelism (DP) distributed computing within CPNs, explicitly modeling server heterogeneity and randomness. We propose a latency-aware redundant task allocation scheme for DP distributed computing to mitigate straggler latency and formulate the problem as a min-max optimization to minimize overall computation latency. We it into two sequentially coupled subproblems: an initial task allocation problem that lays a latency-guaranteed baseline, and a subsequent server matching problem that optimizes redundancy based on the initially allocated tasks. For the inherently NP-hard redundant server matching problem, we propose a solution based on binary search over sub-graphs, transforming it into a tractable form. This approach efficiently finds an optimal redundancy matching scheme, adapting to dynamic server capabilities and improving the efficiency of distributed systems.
+\end{abstract}
+
+\section{Introduction}
+With the advent of the digital age and the rapid development of artificial intelligence, large-scale deep learning models (e.g., convolutional neural networks for image recognition and large language models for natural language processing) have posed unprecedented computing demands. The performance of these models relies on massive datasets and parameters that far exceed the capacity of single-machine computing, and distributed computing\cite{9613424,10.5555/2999134.2999271} has become a key technology to solve this problem. To better integrate and schedule the distributed computing resources that support such large-scale models, Computing Power Networks (CPNs) have emerged as a dedicated infrastructure that connect heterogeneous computing nodes across networks, enabling more efficient coordination and utilization of distributed computing power for deep learning tasks.
+
+In CPN-based distributed computing frameworks, synchronization and parallelization mechanisms play a crucial role in balancing efficiency and consistency. Computation servers typically collaborate in a synchronous model \cite{gerbessiotis1994direct, 10.5555/2999611.2999748, 10.5555/3546258.3546471}, such as BSP, SSP, etc. As for data parallelism (DP) distributed computing, extensive research has been devoted to exploring how to schedule tasks to achieve global load balancing.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{fig/fig1.pdf}
+    \caption{\small Redundant Data Parallelism in CPN distributed systems}
+    \label{fig:enter-label}
+\end{figure}
+
+Existing studies have explored various strategies to mitigate performance variability in distributed systems. Task pre-migration \cite{10978150} proactively relocates tasks from predicted stragglers to faster servers based on historical data. Dynamic task adjustment \cite{9508170, ye2022dbsdynamicbatchsize} redistributes workloads during runtime using real-time server status updates. Redundant execution \cite{Ananthanarayanan2013EffectiveSM,10279004} is widely adopted to mitigate stragglers in traditional real-time distributed computing frameworks like MapReduce\cite{10.1145/1629175.1629198} and Spark. They mitigate some worst-case stragglers but fail to eliminate all of the stragglers completely, and backup workers\cite{chen2017revisitingdistributedsynchronoussgd} would also consume additional resources. In general, these methods either rely on historical data and cannot adapt to sudden server changes, or cause excessive resource consumption without fully accounting for server dynamic heterogeneity in CPNs, leading to suboptimal performance.
+
+In this paper, we address the dynamic computing capabilities in real-world CPN distributed systems, which fluctuate due to hardware heterogeneity and network congestion. The main technical challenges are summarized as follows:
+\begin{itemize}
+    \item[$\bullet$] \textbf{Challenge due to latency of stragglers:} The latency caused by stragglers is non-negligible in distributed systems. This variability directly prolongs iteration durations in synchronous parallel systems, where the slowest node dictates overall progress.
+    \item[$\bullet$] \textbf{Challenge due to dynamic computing capabilities:} Static allocation strategies, which assign fixed workloads based on initial performance estimates, fail to adapt to real-time fluctuations in server capabilities. This leads to persistent load imbalance and incomplete utilization of resources.
+\end{itemize}
+
+On this basis, we study the task allocation problem in DP distributed computing, and model the heterogeneity and randomness of CPN computation servers. In order to deal with the straggler latency, we introduce redundant task allocation scheme. To minimize the overall computation latency, we formulate a min-max problem. Specifically, for the redundant computation server matching, which is inherently an NP-hard problem, we propose a solution based on binary search over sub-graphs. This approach transforms the matching problem into a solvable one, enabling an optimal redundancy matching scheme while ensuring the performances of the distributed system.
+
+The rest of the paper is organized as follows. The system model and formulation problem are presented in Section \uppercase\expandafter{\romannumeral2}. In Section \uppercase\expandafter{\romannumeral3}, we propose a redundant task scheduling algorithm based on maximum sub-graph search. The simulation results are presented in Section \uppercase\expandafter{\romannumeral4} and we conclude the paper in Section \uppercase\expandafter{\romannumeral5}.
+
+
+\section{System Model and Problem Formulation}
+We consider a DP distributed computing system deployed across $n$ heterogeneous CPN servers, denoted by set $\mathcal{N}$ as shown in Fig. 1, where the servers possess heterogeneous computing capability. The global computation task with total data size $D$ is partitioned into subsets $\{d_i\}^n_{i=1}$, which are assigned to each server to effectively utilize the computing resources. After all servers complete their computations, a unified gradient synchronization will be performed.
+
+\subsection{Task Computation Model}
+In distributed computing, the computation latency of tasks is affected by many factors, including hardware heterogeneity, dynamic workloads and network fluctuations. These factors make the computation latency show significant randomness. According to empirical observations from Amazon EC2 clusters, a shifted-exponential distribution was modeled to describe the computation latency of task execution \cite{8002642}. 
+
+With the shifted-exponential model, we incorporate the task allocation $\textbf{d}=\{d_1,d_2,\dots,d_n\}$ to model the computation latency of each server. Specifically, for a server $i$ assigned with a data subset of size $d_i$, its computation latency $T^{comp}_i$ follows a shifted exponential distribution that accounts for both the inherent computation cost of the task and the randomness of straggling. Mathematically, the cumulative distribution function (CDF) of $T^{comp}_i$ is expressed as
+\begin{equation}
+    F(t\mid d_i)=
+    \begin{cases}
+    1-e^{-\mu_i(t-c_id_i)}, & \text{if } t\ge c_id_i,\\
+    0, & \text{otherwise},
+    \end{cases}
+\end{equation}
+where $c_i$ is the performance coefficient and $\mu_i$ is the straggling parameter of server $i$. The term $c_id_i$ denotes the minimum computation latency required to process data $d_i$ without any straggling.
+
+\subsection{Redundant Task Allocation Policy}
+To mitigate the impact of stragglers on the overall computing progress, we introduce a redundant computation approach where partial tasks of straggler-prone servers are redundantly assigned to more stable servers. For a pair of servers $(i,\ j)$ in set $\mathcal{N}$ where server $j$ is more likely to straggle (i.e., $\mu_j<\mu_i$), we define $r_{ij}$ as the redundancy ratio which means a fraction $r_{ij}\in[0,1]$ of server $j$'s task $d_j$ is redundantly allocated to server $i$ and \textbf{r} as the set of $\{r_{ij}\}$. Thus,
+\begin{itemize}
+    \item[$\bullet$]Server $i$ processes its original task $d_i$ plus the redundant task $r_{ij}d_j$, with a total data size of $d_i+r_{ij}d_j$.
+    \item[$\bullet$]Server $j$ processes the remaining task $(1-r_{ij})d_j$.
+\end{itemize}
+
+The computation latency of the straggling server $j$ after redundant task allocation with server $i$, denoted as $T_{ij}^{comp}$, is determined by the earlier completion of task computation between its own processing and the collaborative processing with server $i$. The latter is determined by the larger one of the two computation latencies, $T_i'$ and $T_j'$ within task redundancy. The overall latency is formulated as 
+\begin{equation}
+T_{ij}^{comp} = \min\left\{ T_j, \max\left \{T_i', T_j'\right\} \right\},
+\end{equation}
+where
+\begin{equation}
+    \text{Pr}(T_j\le t)=1-e^{-\mu_j(t-c_jd_j)},\forall j\in \mathcal{N},
+\end{equation}
+\begin{equation}
+    \text{Pr}(T_i'\le t)=1-e^{-\mu_i\left[t-c_i(d_i+r_{ij}d_j)\right]},\forall i,j\in \mathcal{N},
+\end{equation}
+\begin{equation}
+    \text{Pr}(T_j'\le t)=1-e^{-\mu_j\left[t-c_j(1-r_{ij})d_j\right]},\forall i,j\in \mathcal{N}.
+\end{equation}
+
+After the initial task allocation is determined, to minimize the computation latency following redundant task allocation, we must match servers in a reasonable manner. We define the server matching scheme as a binary adjacency matrix $\textbf{M} =\{m_{ij}\}_{n\times n}$, which is formulated as
+\begin{equation}
+    m_{ij}=
+    \begin{cases}
+        1,&\text{if server $j$ overlap its task to server $i$,}\\
+        0,&\text{otherwise.}
+    \end{cases}
+\end{equation}
+Each server can participate in at most one pairing to avoid overloading, leading to the constraint as
+\begin{equation}
+\sum_{j=1}^{n} {m_{ij}+m_{ji}} \le 1 ,\ \forall i \in \mathcal{N}.
+\end{equation}
+% \begin{equation}
+% \sum_{i=1}^{n} m_{ij} \le 1,\ \forall j \in \mathcal{N}.
+% \end{equation}
+
+The reward matrix is defined as $\textbf{R}(\textbf{d})=\{R_{ij}(\textbf{d})\}_{n\times n}$, whose elements represent the expected computation latency of server $j$ after redundant task allocation with server $i$ when they are matched at redundancy ratio $r_{ij}$ 
+\begin{equation}
+\textbf{R}(\textbf{d}) = 
+\begin{pmatrix}
+0 & \cdots & \mathbb{E}_{\mathbf{d}, r_{1n}}[T_{1n}^{comp}] \\
+\vdots & \ddots & \vdots \\
+\mathbb{E}_{\mathbf{d}, r_{n1}}[T_{n1}^{comp}] & \cdots & 0
+\end{pmatrix}_{n\times n},
+\end{equation}
+where $T_{ij}^{comp}$ is modeled in (2) and its expectation is taken over the task allocation vector $\textbf{d}$ and redundancy ratio $r_{ij}$.
+
+After initial task allocation and reasonable setting of redundancy ratio, the overall redundant computation latency can be expressed as
+\begin{equation}
+\max{\textbf{M}\odot \textbf{R}(\textbf{d})}=\max_{i,j\in\mathcal{N}}\{{m_{ij}\cdot\mathbb{E}_{\mathbf{d}, r_{ij}}[T_{ij}^{comp}]}\}_{n\times n},
+\end{equation}
+where $\odot$ means the Hadamard product (element-wise multiplication).
+% We need to find the optimal task allocation, server matching scheme at optimal redundancy ratios that minimize the overall computation latency.
+
+\subsection{Problem Formulation}
+Our objective is to minimize the expected maximum computation latency across all servers after redundant task allocation, which can be formally formulated as:
+\begin{subequations}
+\begin{align}
+    \textbf{P:} &\quad\min_{\textbf{d},\textbf{r},\textbf{M}}{\mathbb{E}\left[\max_{i,j\in \mathcal{E}}{T_{ij}^{comp}}\right]}\\
+    \textbf{s.t.} &\quad\sum_{i=1}^{n}{d_i}=D,\\
+    &\quad \sum_{j=1}^{n} {m_{ij}+m_{ji}} \le 1 ,\ \forall i \in \mathcal{N},
+\end{align}
+\end{subequations}
+where (10b) ensures that all tasks are allocated and (10c) stems from the uniqueness of server matching. Set $\mathcal{E}$ is the domain of $(i, j)$ in which $m_{ij}=1$.
+
+% The problem involves three coupled variables. To make it tractable, we need to decompose it into two sequential subproblems according to their logical dependency. Specifically, we first determine an initial task allocation that minimizes the baseline latency of heterogeneous servers, providing a latency-guaranteed starting point. Based on this allocation, we then determine the redundancy ratios and server matching that further reduce the expected overall latency.
+
+\section{Optimization for Redundant Task Allocation and Server Matching}
+
+% In this section, we propose a latency-guaranteed initial task allocation scheme which can maximize the probability that all servers meet computation latency deadline. To minimize the maximum latency expectation of stragglers, we proposed an advanced server matching algorithm after optimal setting of redundancy ratios, with the advantage of low complexity in execution time.
+In this section, we propose a two-stage optimization framework to solve problem \textbf{P} efficiently. We first design a latency-guaranteed initial task allocation scheme to minimize the probability that the maximum latency exceeds a given threshold. Then, based on the obtained allocation, an optimized redundancy and server matching algorithm is developed to further minimized the overall expected latency and mitigate the impact of stragglers.
+
+\subsection{Problem Decomposition}
+To efficiently solve this complex optimization problem, we decompose it into two sequential subproblems as follows:
+
+\subsubsection{Optimization for Initial Task Allocation}
+
+The objective of problem \textbf{P} is to minimize the expected maximum computation latency among all servers. However, directly minimizing this expectation is intractable due to the coupling variables. To obtain a tractable optimization for task allocation, we approximate the latency expectation using the integral form of mathematical expectation 
+\begin{equation}
+    \mathbb{E}[X]=\int_{0}^{\infty}{\Pr(X>t)\ dt}. 
+\end{equation}
+which holds when $X$ is a non-negative continuous random variable.
+
+According to this relationship, minimizing the expected maximum latency can be approximated by minimizing the probability that the latency exceeds a threshold $T_{th}$. 
+Here, $T_{th}$ represents a deterministic latency bound required for synchronous gradient aggregation. This transformation provides a tractable chance-constrained form that effectively controls the dominant tail latency.
+Then the problem is reformulated as:
+\begin{subequations}
+\begin{align}
+    \textbf{P1:}&\quad \min_{\textbf{d}}\text{Pr}\left(\max_{i\in\mathcal{N}}{T_i}^{comp}>T_{th}\right)\\
+    \textbf{s.t.}&\quad \sum_{i=1}^{n}{d_i}=D.
+\end{align}  
+\end{subequations}
+
+\subsubsection{Optimization for Redundancy and Server Matching}
+Given the initial allocated task vector $\textbf{d}$ obtained from the first subproblem, the second subproblem optimizes the server matching scheme $\textbf{M}$ to further minimize the expected maximum latency of stragglers.
+\begin{lemma}
+For the server matching optimization problem, 
+\begin{equation}
+    r_{ij}^{\star}=\arg \min_{r_{ij}}{T_{ij}^{comp}}
+\end{equation}
+hold for all servers $i, j \in \mathcal{N}$ ($i \neq j$). Only when the optimal redundancy ratio $r_{ij}^{\star}$ is precomputed for all server pairs can the subsequent optimization of $\textbf{M}$ yield the minimal overall latency expectation.
+\end{lemma}
+\hspace{1em}\textit{Proof:} Obviously, when all elements in \textbf{R}(\textbf{d}) are minimized at $r_{ij}^{\star}$, any element in $\textbf{M}\odot\textbf{R}(\textbf{d})$ (i.e., overall latency expectation as described in (9)) is also minimized.\hfill $\square$
+
+\vspace{0.5em}
+On the whole, this subproblem is defined as:
+\begin{equation}
+\begin{split}
+    \textbf{P2:} &\quad \min_{\textbf{M}}{\max_{i,j\in\mathcal{N}}{\left[\textbf{M}\odot \textbf{R}(\textbf{d})\right]_{ij}}}\\
+    \textbf{s.t.}&\quad (7),\ (13)\\
+\end{split}
+\end{equation}
+which is a non-polynomial optimization problem with a time complexity of $O(n!)$, caused by the fact that there are $(n-1)!!$ matching schemes in total.
+
+\subsection{Latency-Guaranteed Initial Task Allocation}
+In a distributed computing system composed of heterogeneous and time-varying computing servers, ensuring that all servers complete their assigned tasks within a prescribed time threshold is essential for synchronous gradient aggregation and stable computing progress. To achieve this, we develop a latency-guaranteed initial allocation strategy that maximizes the probability that all servers finish their computations before the unified deadline $T_{th}$.
+
+Given that each server $i\in \mathcal{N}$ is assigned a data volume $d_i$, according to \textbf{P1}, assuming independent latency behavior across servers, the joint probability distribution that all $n$ servers meet the latency bound is
+\begin{equation}
+    \text{Pr}\left(\max_{i\in\mathcal{N}}{T_i}^{comp}<T_{th}\right)=\prod_{i=1}^{n}{\left[1-e^{-\mu_i(T_{th}-c_id_i)}\right]}.
+\end{equation}
+
+This leads to the following convex optimization problem:
+\begin{subequations}
+\begin{align}
+\max_{\textbf{d}} &\quad \sum_{i=1}^{n} \log\left[1 - e^{-\mu_i (T_{th} - c_i d_i)}\right] \\
+\text{s.t.} &\quad \sum_{i=1}^{n} d_i = D, \\
+&\quad c_i d_i \leq T_{th}, \quad d_i \geq 0, \quad \forall i \in \mathcal{N}.
+\end{align}
+\end{subequations}
+The objective function is concave due to the composition of the logarithm with an exponential decay function, and the constraints define a convex feasible set, guaranteeing a unique global optimum.
+
+To find the optimal task allocation, we apply the Karush-Kuhn-Tucker (KKT) conditions. Constructing the Lagrangian function with multiplier $\lambda$ for the total data constraints, we have
+\begin{equation}
+\begin{aligned}
+\mathcal{L}(d_1, \dots, d_n, \lambda) = & \sum_{i=1}^{n} \log\left[1 - e^{-\mu_i (T_{th} - c_i d_i)}\right] \\
+& +\lambda \left( D - \sum_{i=1}^{n} d_i \right).
+\end{aligned}
+\end{equation}
+Setting the partial derivative of $\mathcal{L}$ with respect to $d_i$ to zero yields
+\begin{equation}
+\frac{\partial \mathcal{L}}{\partial d_i} = \frac{\mu_i c_i e^{-\mu_i (T_{th} - c_i d_i)}}{1 - e^{-\mu_i (T_{th} - c_i d_i)}} - \lambda = 0.
+\end{equation}
+After solving this we get the closed-form expression for $d_i$
+\begin{equation}
+d_i^\star = \frac{1}{c_i} \left[ T_{th} - \frac{1}{\mu_i} \log\left(1 + \frac{\mu_i c_i}{\lambda}\right) \right].
+\end{equation}
+The Lagrange multiplier $\lambda$ is determined by satisfying the constraint
+\begin{equation}
+    \sum_{i=1}^{n}{d_i^{\star}}=D.
+\end{equation}
+This can be solved using standard numerical root-finding methods, after which each $d_i^{\star}$ can be directly computed.
+
+This latency-guaranteed initial task allocation approach distributes the global workload across all servers while accounting for their computing capacity and straggling tendencies. This method ensures robust, deadline-constrained execution and gives a closed-form initial task allocation to subsequent optimization for adaptive redundant computing between servers.
+
+\subsection{Optimization for Redundancy Ratio}
+
+Based on the redundant computation model described in equation (2), we consider a pair of servers $i$ and $j$, where server $j$ is more likely to straggle (i.e., $\mu_j < \mu_i$). Given the allocated task sizes $d_i$ and $d_j$, and respective parameters $(c_i, \mu_i)$ and $(c_j, \mu_j)$, we introduce a redundancy strategy where a fraction $r_{ij} \in [0, 1]$ of server $j$'s task is overlapped onto server $i$. Thus servers $i$ and $j$ process $d_i+rd_j$ and $(1-r)d_j$, respectively.
+
+Our goal is to minimize the expected overall computation latency of server $i$ and $j$ after redundancy. The problem is formulated as follows:
+\begin{equation}
+\begin{aligned}
+    \min_{r_{ij}} \quad & \mathbb{E} \left[ \min\left( \max(T_i', T_j'),\ T_j \right) \right] \\
+    \text{s.t.} \quad & (3)-(5),
+\end{aligned}
+\end{equation}
+where $T_i'$, $T_j'$, and $T_j$ follow shifted-exponential distributions as defined in equations (3) -- (5).
+\begin{theorem}[The Optimal Redundancy Ratio]
+For a pair of heterogeneous CPN servers $i$ and $j$ (straggler-prone, $\mu_j < \mu_i$) with initial task volume $d_i$ and $d_j$, there exists an optimal redundancy ratio $r^{\star}_{ij}$ that minimizes the expected computation latency of the straggling server $j$.
+The closed-form solution is given by
+\begin{equation}
+r^{\star}_{ij} =
+\frac{
+    \ln \!\left[
+        \frac{(2c_i d_j + c_j d_j)(\mu_i + \mu_j)}
+             {2c_i d_j (\mu_i + 2\mu_j)}
+    \right]
+    - \mu_j (c_i d_i - c_j d_j)
+}{
+    \mu_j d_j (c_i + c_j)
+}.
+\end{equation}
+\end{theorem}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]{fig/fig2.pdf}
+    \caption{\small Optimal server matching based on binary sub-graph search}
+    \label{fig:matchgraph}
+\end{figure}
+\hspace{1em}\textit{Proof:} To solve the above optimization, let $x=\min\left( \max(T_i', T_j'),\ T_j \right)$ denote the final computation latency. The expected value of $x$ can be computed by integrating over its piecewise-defined probability density function (PDF), which can be derived from its CDF $G(x)$. 
+
+Specifically, when $c_jd_j\le x \le c_i(d_i + r d_j)$, only the direct computation on server $j$ matters, which is determined by $T_j$, the CDF is
+\begin{equation}
+  G(x) = \text{Pr}(T_j \le x) = 1 - e^{-\mu_j (x - c_j d_j)}.  
+\end{equation}
+When $x > c_i(d_i + r d_j)$, the CDF becomes
+\begin{equation}
+\small
+\begin{aligned}
+G(x) = 1 - &e^{-\mu_j(x - c_j d_j)} \Big[
+e^{-\mu_i(x - c_i(d_i + r d_j))} + e^{-\mu_j(x - c_j(1 - r) d_j)} \\
+& - e^{-(\mu_i + \mu_j)x + \mu_i c_i(d_i + r d_j) + \mu_j c_j(1 - r) d_j}
+\Big].
+\end{aligned}
+\end{equation}
+Then, the expected latency is given by
+\begin{equation}
+\small
+\begin{aligned}
+\mathbb{E}\left[x\right] &= \int_{c_j d_j}^{c_i(d_i + r d_j)} \mu_j x e^{-\mu_j(x - c_j d_j)} dx 
++ \int_{c_i(d_i + r d_j)}^{\infty} x\, g(x) dx \\
+&= \int_{c_j d_j}^{c_i(d_i + r d_j)} \mu_j x e^{-\mu_j(x - c_j d_j)} dx 
++ \left. x G(x) \right
+|_{c_i(d_i + r d_j)}^{\infty} \\
+&- \int_{c_i(d_i + r d_j)}^{\infty} G(x) dx.
+\end{aligned}
+\end{equation}
+
+By solving the integral, the expected latency can be simplified into the following closed-form function of $r_{ij}$
+\begin{equation}
+\begin{aligned}
+h(r_{ij}) &= \left( \frac{1}{\mu_j} + c_j d_j \right) 
+- \frac{\mu_i}{\mu_j (\mu_i + \mu_j)} e^{-\mu_j \left[ c_i (d_i + r_{ij} d_j) - c_j d_j \right]} \\
+&\quad + \frac{\mu_i}{2 \mu_j (\mu_i + 2 \mu_j)} e^{-\mu_j \left[ 2 c_i (d_i + r_{ij} d_j) - c_j (2 d_j - r_{ij} d_j) \right]}.
+\end{aligned}
+\end{equation}
+The optimal ratio in (22) follows directly from the derivation of the expected latency 
+function $h(r_{ij})$ in (26) and the first-order optimality condition. \hfill $\square$
+
+\vspace{0.5em}
+This closed-form solution provides the optimal redundancy level to minimize the expected latency of server $j$ within a matched server $i$, and serves as a key component in the subsequent optimization for server matching.
+% This closed-form solution provides the optimal redundancy level $r^{\star}_{ij}$ that minimizes the expected latency of the straggling server $j$ within a matched server pair. It serves as a key component for the subsequent optimization of server matching, enabling efficient pairing among heterogeneous servers to further reduce overall computation latency.
+
+\subsection{Server Matching based on Binary Sub-graph Search}
+Once the optimal redundancy ratios $r_{ij}^{\star}$ are determined for all feasible server pairs based on redundant computation, we proceed to determine the matching scheme that minimizes the maximum expected latency across all matched pairs. The core idea is to represent all server pairs as an undirected weighted graph and extract the complete matching with the minimized bottleneck latency.
+
+Let $h_{ij}(r_{ij}^{\star})$ denote the  expected latency of server $j$ when its task is partially overlapped to server $i$, as derived in (26). We define a complete weighted undirected graph $G(V,E)$ where each edge $(i,j)$ has weight $h_{ij}(r_{ij}^{\star})$. Our goal is to find a complete matching $\textbf{M}$ in $G$ such that the \textbf{maximum edge weight} (i.e., maximum latency among all matched pairs) is minimized, which is formulated in (13).
+
+For $n$ servers, there are $(n-1)!!$ matching schemes in total. To solve this min-max matching problem efficiently, we propose a binary sub-graph search-based server matching algorithm as described in Algorithm 1. The algorithm iteratively prunes edges with high latency weights and checks whether the remaining sub-graph contains a complete matching scheme using the Edmonds' Blossom Algorithm. A binary search over the edge weight threshold allows us to converge toward the optimal matching scheme with minimal bottleneck execution latency. The algorithm executes in time complexity $O(n^4\log n)$ consequently. Fig. 2 illustrates two cases: (a) when a unique complete match exists under a certain threshold, and (b) when it does not.
+\begin{algorithm}
+\caption{Binary Sub-graph Search-based Server Matching}
+\begin{algorithmic}[1]
+\REQUIRE Performance coefficients $c_i$, Straggling parameters $\mu_i$, Task allocation $d_i$, Optimal redundancy ratio $r_{ij}^{\star}$ between $n$ servers.
+\ENSURE Optimal matching $\textbf{M}$.
+\FOR{$i=1,2,\dots,n$}
+    \FOR{$j=1,2,\dots,n$}
+        \STATE Calculate the expected latency $\mathbb{E}\left[T_{ij}^{comp}\right] = h_{ij}(r_{ij}^{\star})$ according to (22) and (26).
+        % \COMMENT {According to (22) and (26)}
+    \ENDFOR
+\ENDFOR
+\STATE Construct an undirected graph $G(V, E)$ with $h_{ij}(r_{ij}^{\star})$ as edge weights.
+\STATE $t_{left} \gets \min_{i,j}{h_{ij}(r_{ij}^{\star})}$, $t_{right} \gets \max_{i,j}{h_{ij}(r_{ij}^{\star})}$.
+\STATE $t_{mid} \gets (t_{left} + t_{right})/2$.
+\REPEAT
+    \STATE Remove edges in $G(V, E)$ with weights greater than $t_{mid}$ to obtain a sub-graph $G_{mid}(V, E)$.
+    \IF{$G_{mid}(V, E)$ has a complete matching} 
+        \STATE $t_{right} \gets t_{mid}$, $t_{mid} \gets (t_{left} + t_{right})/2$.
+    \ELSE
+        \STATE $t_{mid} \gets (t_{right} + t_{mid})/2$.
+    \ENDIF
+\UNTIL{$G_{mid}(V, E)$ has a unique complete matching or $t_{right} - t_{mid} < \epsilon$}.
+\STATE Obtain the optimal server matching $\textbf{M}$ from $G_{mid}(E, V)$.
+\end{algorithmic}
+\end{algorithm}
+
+\section{Simulation}
+In this section, we evaluate the performance of our task scheduling and server matching algorithm by simulating computation latency in CPN-based distributed computing. We provide the comparisons of the execution time between the enumeration and proposed algorithms for problem (13) with different number of servers $n$ as 10, 12, 14, 16 respectively.
+
+In the performance comparison experiment, we set the computing capacity of computation servers as 1-4 TFLOPS, straggling coefficient as 0.2-0.8 s$^{-1}$. For all tasks in the distributed system, we set the total data size $D$ as 100 GB and operation per Byte as 30-50 OP/Byte for various tasks. We conducted 1000 independent simulations and calculated the average latency performance across all iterations as the final evaluation basis.
+
+As shown in Table I, the execution time of the proposed Binary Sub-graph Search based server matching algorithm outperforms the enumeration algorithm. The number of matching schemes scales rapidly as $n$ increases, while the execution time of proposed algorithm increases at a slow rate, which implies to the better approximation performance of the proposed matching algorithm in time complexity for the relatively huge number of servers.
+\begin{table}[htbp]
+  \centering
+  \caption{Execution Time of Two Matching Algorithms}
+  \begin{tabular}{cccc}
+    \toprule
+    & Number of schemes & Enumeration Algorithm & Proposed \\
+    \midrule
+    $n = 10$ & 945 &0.018 s & 0.022 s \\
+    $n = 12$ & 10395 &0.228 s & 0.063 s \\
+    $n = 14$ & 135135 &3.620 s & 0.137 s \\
+    $n = 16$ & 2027025 &66.587 s & 0.333 s \\
+    \bottomrule
+  \end{tabular}
+  \label{tab:execution_time}
+\end{table}
+
+
+To evaluate the performance of the proposed redundant computation algorithm, we introduce the following three baselines for comparison, including:
+\begin{itemize}
+    \item[$\bullet$] \textbf{Bulk Synchronous Parallelism (BSP)}\cite{gerbessiotis1994direct}:A classic synchronous parallel algorithm that allocates equal batches of basic data to each server which makes fixed data allocation.
+    \item[$\bullet$] \textbf{Dynamic Batch Size (DBS)}\cite{9508170}\cite{ ye2022dbsdynamicbatchsize}:A dynamic load-balancing algorithm that adjusts the data volume allocated to each server based on its computing capacity. It mitigates the impact of computing heterogeneity but lacks redundancy to handle unexpected stragglers.
+    \item[$\bullet$] \textbf{Randomly-paired Redundant Computation (RRC)}: A redundancy-based algorithm that randomly pairs servers and replicates partial tasks to reduces straggler risk. It is a degraded variant of our proposed algorithm which may cause resource waste due to suboptimal server matching scheme.
+\end{itemize}
+
+The proposed algorithm in this paper combines the advantages of redundant computation while seeking the optimal server matching scheme at minimal cost. By constructing a weighted graph based on the comprehensive evaluation of server computing capacity and straggling characteristics, it employs a binary sub-graph search strategy to efficiently determine the optimal pairing of servers. This design leverages redundancy to counter stragglers, avoids resource waste from random matching, and thus reduce both overall computation latency and the occurrence of straggling latency. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{fig/cdf.pdf}
+    \caption{\small CDF of computation latency with 4 CPN servers}
+    \label{fig:enter-label}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.87\linewidth]{fig/performance.pdf}
+    \caption{\small Latency performance with different number of CPN servers}
+    \label{fig:enter-label}
+\end{figure}
+
+Fig. 3 shows the CDF of computation latency with 4 CPN servers. The proposed algorithm’s CDF curve rises the fastest. It reaches a cumulative probability of 0.99 at a much smaller latency (around 5 seconds), while BSP, DBS, and RRC take longer. This is because the proposed algorithm combines redundant computation and optimal server matching, which reduces computation latency of straggler servers. BSP’s fixed data allocation causes load imbalance. DBS lacks enough redundancy to handle stragglers, and RRC’s random server pairing leads to suboptimal resource use and redundancy utility.
+
+Fig. 4 compares latency performance versus different numbers of CPN servers. As the number of servers increases from 2 to 8, all algorithms’ average latency decreases. The proposed algorithm has the lowest latency throughout. With more CPN servers, its optimal server matching and task redundancy work better to balance computation latency of stragglers. And the proposed algorithm outperforms more obviously in large-scale number of servers. While BSP’s fixed allocation becomes inefficient, DBS cannot fully utilize respective servers due to insufficient redundancy, and RRC’s random pairing prevents it from achieving optimal load balancing, so their latency reduction is apparently less than the proposed algorithm’s.
+
+\section{Conclusion}
+In this paper, we focus on task allocation in DP distributed computing within CPNs, modeling server heterogeneity and randomness. A redundant task allocation scheme is introduced to mitigate straggler latency, with the problem formulated as a min-max optimization. A latency-guaranteed task allocation strategy is proposed to maximize the probability of all servers meeting a unified deadline, and a server matching algorithm based on binary search over sub-graphs is developed to handle the NP-hard matching problem, reducing complexity to a polynomial level. Simulation results indicate that compared with the enumeration algorithm, the binary sub-graph search matching algorithm significantly decreases execution time for seeking optimal server matching scheme. The redundant computation task scheduling algorithm demonstrates latency performance improvements, especially in cases involving straggling servers.
+
+\bibliography{IEEEabrv, reference}
+\bibliographystyle{IEEEtran}
+
+\end{document}

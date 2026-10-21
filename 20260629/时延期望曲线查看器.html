@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>整体时延期望曲线查看器</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #657086;
+      --line: #dce2ef;
+      --blue: #2f6fed;
+      --red: #d94f4f;
+      --green: #2e9d67;
+      --orange: #e0992b;
+      --purple: #7b61ff;
+      --shadow: 0 12px 28px rgba(23, 32, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    header {
+      padding: 28px 32px 12px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 1180px;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(320px, 410px) minmax(620px, 1fr);
+      gap: 20px;
+      padding: 16px 32px 32px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(220, 226, 239, 0.8);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .control {
+      display: grid;
+      grid-template-columns: 96px 1fr 86px;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .control:last-child {
+      border-bottom: 0;
+    }
+
+    .control label {
+      font-weight: 650;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    input[type="number"] {
+      width: 86px;
+      padding: 7px 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      font: inherit;
+      text-align: right;
+    }
+
+    .plot-card {
+      padding: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .swatch.i { background: rgba(47, 111, 237, 0.14); border: 1px solid rgba(47, 111, 237, 0.35); }
+    .swatch.ii { background: rgba(46, 157, 103, 0.14); border: 1px solid rgba(46, 157, 103, 0.35); }
+    .swatch.iii { background: rgba(224, 153, 43, 0.16); border: 1px solid rgba(224, 153, 43, 0.36); }
+    .swatch.curve { background: var(--blue); }
+    .swatch.min { background: var(--red); }
+
+    canvas {
+      width: 100%;
+      height: 560px;
+      display: block;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .info {
+      padding: 12px 14px;
+      background: #f9fbff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      min-height: 78px;
+    }
+
+    .info .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .info .value {
+      font-size: 15px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .formula {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: #fbfcff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    code {
+      color: #25314a;
+      background: #eef3ff;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1050px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      canvas {
+        height: 480px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>整体时延期望曲线查看器</h1>
+    <p class="subtitle">
+      暂不考虑传输时延，令助手路径移位为 <code>(m_i+r_{ij})θ_i</code>。
+      曲线展示 <code>E[T_total]</code> 随冗余量 <code>r_{ij}</code> 的变化，并自动标出第 I、II、III 区、两个区间边界、阈值点和数值最小点。
+    </p>
+  </header>
+
+  <main>
+    <section class="card panel">
+      <h2>参数调节</h2>
+      <div id="controls"></div>
+      <div class="formula">
+        <div>移位：</div>
+        <div><code>s_R=(m_j-r_{ij})θ_j</code></div>
+        <div><code>s_H=(m_i+r_{ij})θ_i</code></div>
+        <div><code>s_F=m_jθ_j</code></div>
+        <br />
+        <div>区间边界：</div>
+        <div><code>s_H=s_R</code>：<code>r=(m_jθ_j-m_iθ_i)/(θ_i+θ_j)</code></div>
+        <div><code>s_H=s_F</code>：<code>r=(m_jθ_j-m_iθ_i)/θ_i</code></div>
+        <div>第 III 区导数零点：<code>r=ln(1+θ_j/θ_i)/(μ_jθ_j)</code></div>
+      </div>
+    </section>
+
+    <section class="card plot-card">
+      <div class="toolbar">
+        <h2 style="margin:0;font-size:18px;">时延期望曲线</h2>
+        <div class="legend">
+          <span><i class="swatch i"></i>第 I 区</span>
+          <span><i class="swatch ii"></i>第 II 区</span>
+          <span><i class="swatch iii"></i>第 III 区</span>
+          <span><i class="swatch curve"></i>期望曲线</span>
+          <span><i class="swatch min"></i>数值最小点</span>
+        </div>
+      </div>
+      <canvas id="plot" width="1200" height="650"></canvas>
+      <div class="info-grid">
+        <div class="info">
+          <div class="label">区间边界</div>
+          <div class="value" id="boundaryInfo"></div>
+        </div>
+        <div class="info">
+          <div class="label">最小点</div>
+          <div class="value" id="minInfo"></div>
+        </div>
+        <div class="info">
+          <div class="label">边界导数符号</div>
+          <div class="value" id="derivativeInfo"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const params = {
+      mi: { label: "m_i", min: 1, max: 220, step: 1, value: 50 },
+      mj: { label: "m_j", min: 1, max: 260, step: 1, value: 120 },
+      ti: { label: "θ_i", min: 0.2, max: 10, step: 0.1, value: 2.5 },
+      tj: { label: "θ_j", min: 0.2, max: 10, step: 0.1, value: 4.0 },
+      mui: { label: "μ_i", min: 0.001, max: 0.08, step: 0.001, value: 0.015 },
+      muj: { label: "μ_j", min: 0.001, max: 0.08, step: 0.001, value: 0.012 },
+      samples: { label: "采样数", min: 200, max: 4000, step: 100, value: 1400 }
+    };
+
+    const controlBox = document.getElementById("controls");
+    const canvas = document.getElementById("plot");
+    const ctx = canvas.getContext("2d");
+
+    function fmt(x, digits = 4) {
+      if (!Number.isFinite(x)) return "—";
+      if (Math.abs(x) >= 1000) return x.toFixed(1);
+      if (Math.abs(x) >= 100) return x.toFixed(2);
+      if (Math.abs(x) >= 10) return x.toFixed(3);
+      return x.toFixed(digits);
+    }
+
+    function signText(x) {
+      if (!Number.isFinite(x)) return "—";
+      if (Math.abs(x) < 1e-8) return "≈ 0";
+      return x > 0 ? "> 0" : "< 0";
+    }
+
+    function clamp(x, lo, hi) {
+      return Math.max(lo, Math.min(hi, x));
+    }
+
+    function values() {
+      const out = {};
+      Object.entries(params).forEach(([key, p]) => {
+        out[key] = Number(document.getElementById(key).value);
+      });
+      return out;
+    }
+
+    function shifts(r, p) {
+      return {
+        sR: (p.mj - r) * p.tj,
+        sH: (p.mi + r) * p.ti,
+        sF: p.mj * p.tj
+      };
+    }
+
+    function expectation(r, p) {
+      const { sR, sH, sF } = shifts(r, p);
+      const { mui, muj } = p;
+      if (sH <= sR) {
+        return sR + 1 / muj
+          + muj / (mui * (mui + muj))
+          * (Math.exp(-mui * (sR - sH)) - Math.exp(-mui * (sF - sH)));
+      }
+      if (sH <= sF) {
+        return sH + 1 / mui
+          + mui / (muj * (mui + muj)) * Math.exp(-muj * (sH - sR))
+          - muj / (mui * (mui + muj)) * Math.exp(-mui * (sF - sH));
+      }
+      return sF + 1 / muj
+        + mui / (muj * (mui + muj))
+        * (Math.exp(-muj * (sH - sR)) - Math.exp(-muj * (sH - sF)));
+    }
+
+    function derivative(r, p) {
+      const { sR, sH, sF } = shifts(r, p);
+      const { ti, tj, mui, muj } = p;
+      if (sH <= sR) {
+        return -tj
+          + muj / (mui + muj)
+          * ((ti + tj) * Math.exp(-mui * (sR - sH)) - ti * Math.exp(-mui * (sF - sH)));
+      }
+      if (sH <= sF) {
+        return ti
+          - (mui * (ti + tj) * Math.exp(-muj * (sH - sR))
+            + muj * ti * Math.exp(-mui * (sF - sH))) / (mui + muj);
+      }
+      return mui / (mui + muj)
+        * Math.exp(-muj * (sH - sF))
+        * (ti - (ti + tj) * Math.exp(-muj * tj * r));
+    }
+
+    function region(r, p) {
+      const { sR, sH, sF } = shifts(r, p);
+      if (sH <= sR) return "I";
+      if (sH <= sF) return "II";
+      return "III";
+    }
+
+    function boundaries(p) {
+      const gap = p.mj * p.tj - p.mi * p.ti;
+      return {
+        gap,
+        rRS: gap / (p.ti + p.tj),
+        rFS: gap / p.ti,
+        r0: Math.log(1 + p.tj / p.ti) / (p.muj * p.tj)
+      };
+    }
+
+    function buildControls() {
+      Object.entries(params).forEach(([key, p]) => {
+        const row = document.createElement("div");
+        row.className = "control";
+        row.innerHTML = `
+          <label for="${key}">${p.label}</label>
+          <input id="${key}" type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.value}">
+          <input id="${key}_num" type="number" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.value}">
+        `;
+        controlBox.appendChild(row);
+
+        const range = row.querySelector(`#${key}`);
+        const num = row.querySelector(`#${key}_num`);
+        range.addEventListener("input", () => {
+          num.value = range.value;
+          draw();
+        });
+        num.addEventListener("input", () => {
+          range.value = num.value;
+          draw();
+        });
+      });
+    }
+
+    function sampleCurve(p) {
+      const n = Math.max(20, Math.round(p.samples));
+      const b = boundaries(p);
+      const candidates = [
+        p.mj,
+        b.rRS > 0 ? b.rRS * 1.08 : 0,
+        b.rFS > 0 ? b.rFS * 1.08 : 0,
+        b.r0 > 0 ? b.r0 * 1.08 : 0
+      ];
+      const maxR = Math.max(...candidates, 1e-9);
+      const pts = [];
+      let minPt = { r: 0, y: Infinity };
+      let feasibleMinPt = { r: 0, y: Infinity };
+      let yMin = Infinity;
+      let yMax = -Infinity;
+
+      for (let i = 0; i <= n; i++) {
+        const r = maxR * i / n;
+        const y = expectation(r, p);
+        const d = derivative(r, p);
+        const reg = region(r, p);
+        pts.push({ r, y, d, reg });
+        if (y < minPt.y) minPt = { r, y };
+        if (r <= p.mj && y < feasibleMinPt.y) feasibleMinPt = { r, y };
+        yMin = Math.min(yMin, y);
+        yMax = Math.max(yMax, y);
+      }
+
+      const pad = Math.max((yMax - yMin) * 0.12, 1);
+      return { pts, minPt, feasibleMinPt, yMin: yMin - pad, yMax: yMax + pad, rMax: maxR };
+    }
+
+    function drawAxes(mapX, mapY, p, curve) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const left = 76;
+      const right = 24;
+      const top = 30;
+      const bottom = 58;
+
+      ctx.strokeStyle = "#dce2ef";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#657086";
+      ctx.font = "13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+
+      for (let i = 0; i <= 5; i++) {
+        const r = curve.rMax * i / 5;
+        const x = mapX(r);
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, H - bottom);
+        ctx.stroke();
+        ctx.fillText(fmt(r, 2), x - 14, H - 28);
+      }
+
+      for (let i = 0; i <= 5; i++) {
+        const y = curve.yMin + (curve.yMax - curve.yMin) * i / 5;
+        const yy = mapY(y);
+        ctx.beginPath();
+        ctx.moveTo(left, yy);
+        ctx.lineTo(W - right, yy);
+        ctx.stroke();
+        ctx.fillText(fmt(y, 2), 12, yy + 4);
+      }
+
+      ctx.strokeStyle = "#9aa7bd";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, H - bottom);
+      ctx.lineTo(W - right, H - bottom);
+      ctx.stroke();
+
+      ctx.fillStyle = "#172033";
+      ctx.font = "14px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText("r_ij", W / 2 - 12, H - 10);
+      ctx.save();
+      ctx.translate(18, H / 2 + 38);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("E[T_total]", 0, 0);
+      ctx.restore();
+    }
+
+    function drawBackgroundRegions(mapX, p, curve) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const top = 30;
+      const bottom = 58;
+      const { rRS, rFS } = boundaries(p);
+      const rMax = curve.rMax;
+      const bands = [
+        { from: 0, to: Math.min(rMax, rRS), color: "rgba(47,111,237,0.10)", label: "I" },
+        { from: Math.max(0, rRS), to: Math.min(rMax, rFS), color: "rgba(46,157,103,0.10)", label: "II" },
+        { from: Math.max(0, rFS), to: rMax, color: "rgba(224,153,43,0.12)", label: "III" }
+      ];
+
+      if (p.mi * p.ti >= p.mj * p.tj) {
+        bands.length = 0;
+        bands.push({ from: 0, to: rMax, color: "rgba(224,153,43,0.12)", label: "III" });
+      }
+
+      bands.forEach(b => {
+        if (b.to <= b.from) return;
+        const x1 = mapX(clamp(b.from, 0, rMax));
+        const x2 = mapX(clamp(b.to, 0, rMax));
+        ctx.fillStyle = b.color;
+        ctx.fillRect(x1, top, x2 - x1, H - top - bottom);
+        ctx.fillStyle = "#657086";
+        ctx.font = "16px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillText(`第 ${b.label} 区`, x1 + 12, top + 25);
+      });
+    }
+
+    function drawVerticalLine(x, label, color) {
+      const H = canvas.height;
+      const top = 30;
+      const bottom = 58;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, H - bottom);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      ctx.font = "13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(label, x + 5, top + 44);
+      ctx.restore();
+    }
+
+    function draw() {
+      const p = values();
+      const W = canvas.width;
+      const H = canvas.height;
+      const left = 76;
+      const right = 24;
+      const top = 30;
+      const bottom = 58;
+
+      const curve = sampleCurve(p);
+      const mapX = r => left + (r / curve.rMax) * (W - left - right);
+      const mapY = y => H - bottom - ((y - curve.yMin) / (curve.yMax - curve.yMin)) * (H - top - bottom);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, W, H);
+
+      drawBackgroundRegions(mapX, p, curve);
+      drawAxes(mapX, mapY, p, curve);
+
+      const { gap, rRS, rFS, r0 } = boundaries(p);
+      if (rRS > 0 && rRS < curve.rMax) drawVerticalLine(mapX(rRS), "s_H=s_R", "#2e9d67");
+      if (rFS > 0 && rFS < curve.rMax) drawVerticalLine(mapX(rFS), "s_H=s_F", "#e0992b");
+      if (r0 > 0 && r0 < curve.rMax) drawVerticalLine(mapX(r0), "r₀", "#7b61ff");
+      if (p.mj > 0 && p.mj < curve.rMax) drawVerticalLine(mapX(p.mj), "r=m_j", "#9aa7bd");
+
+      ctx.strokeStyle = "#2f6fed";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      curve.pts.forEach((pt, i) => {
+        const x = mapX(pt.r);
+        const y = mapY(pt.y);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      const minX = mapX(curve.minPt.r);
+      const minY = mapY(curve.minPt.y);
+      ctx.fillStyle = "#d94f4f";
+      ctx.beginPath();
+      ctx.arc(minX, minY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#d94f4f";
+      ctx.font = "14px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+      ctx.fillText(`min (${fmt(curve.minPt.r, 3)}, ${fmt(curve.minPt.y, 3)})`, minX + 8, minY - 8);
+
+      updateInfo(p, curve, { gap, rRS, rFS, r0 });
+    }
+
+    function updateInfo(p, curve, b) {
+      const visible = x => x >= 0 && x <= curve.rMax;
+      const d0 = derivative(0, p);
+      const dRS = visible(b.rRS) ? derivative(b.rRS, p) : NaN;
+      const dFS = visible(b.rFS) ? derivative(b.rFS, p) : NaN;
+      const atMin = shifts(curve.minPt.r, p);
+      const minRegion = region(curve.minPt.r, p);
+
+      document.getElementById("boundaryInfo").innerHTML = `
+        s_H=s_R：${fmt(b.rRS, 4)}<br>
+        s_H=s_F：${fmt(b.rFS, 4)}<br>
+        r₀：${fmt(b.r0, 4)}<br>
+        可行上界 m_j：${fmt(p.mj, 4)}
+      `;
+
+      document.getElementById("minInfo").innerHTML = `
+        绘图区：r*≈${fmt(curve.minPt.r, 4)}，E≈${fmt(curve.minPt.y, 4)}<br>
+        可行区：r*≈${fmt(curve.feasibleMinPt.r, 4)}，E≈${fmt(curve.feasibleMinPt.y, 4)}<br>
+        所在区间：第 ${minRegion} 区<br>
+        s_R=${fmt(atMin.sR, 3)}，s_H=${fmt(atMin.sH, 3)}，s_F=${fmt(atMin.sF, 3)}
+      `;
+
+      document.getElementById("derivativeInfo").innerHTML = `
+        E'(0)：${signText(d0)}，${fmt(d0, 5)}<br>
+        E'(s_H=s_R)：${signText(dRS)}，${fmt(dRS, 5)}<br>
+        E'(s_H=s_F)：${signText(dFS)}，${fmt(dFS, 5)}
+      `;
+    }
+
+    buildControls();
+    draw();
+  </script>
+</body>
+</html>

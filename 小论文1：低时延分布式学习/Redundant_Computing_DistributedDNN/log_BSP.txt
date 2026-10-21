@@ -1,0 +1,248 @@
+Epoch 1 completed in 12.74 seconds
+Loss: 2.307914  Accuracy: 12.29%
+
+1112it [00:12, 88.83it/s]
+
+Epoch 2 completed in 12.52 seconds
+Loss: 1.050639  Accuracy: 41.45%
+
+1112it [00:12, 88.81it/s]
+
+Epoch 3 completed in 12.52 seconds
+Loss: 0.254923  Accuracy: 74.09%
+
+1112it [00:12, 89.11it/s]
+
+Epoch 4 completed in 12.48 seconds
+Loss: 0.981474  Accuracy: 79.05%
+
+1112it [00:12, 88.74it/s]
+
+Epoch 5 completed in 12.53 seconds
+Loss: 0.336775  Accuracy: 81.81%
+
+1112it [00:12, 88.23it/s]
+
+Epoch 6 completed in 12.60 seconds
+Loss: 0.184282  Accuracy: 83.68%
+
+1112it [00:12, 88.56it/s]
+
+Epoch 7 completed in 12.56 seconds
+Loss: 0.317462  Accuracy: 85.30%
+
+1112it [00:12, 89.24it/s]
+
+Epoch 8 completed in 12.46 seconds
+Loss: 0.069487  Accuracy: 86.33%
+
+1112it [00:12, 89.69it/s]
+
+Epoch 9 completed in 12.40 seconds
+Loss: 0.331942  Accuracy: 87.04%
+
+1112it [00:12, 89.63it/s]
+
+Epoch 10 completed in 12.41 seconds
+Loss: 0.018270  Accuracy: 87.72%
+
+1112it [00:12, 89.41it/s]
+
+Epoch 11 completed in 12.44 seconds
+Loss: 0.289453  Accuracy: 88.11%
+
+1112it [00:12, 89.34it/s]
+
+Epoch 12 completed in 12.45 seconds
+Loss: 0.012580  Accuracy: 88.53%
+
+1112it [00:12, 88.69it/s]
+
+Epoch 13 completed in 12.54 seconds
+Loss: 0.074963  Accuracy: 88.89%
+
+1112it [00:12, 89.86it/s]
+
+Epoch 14 completed in 12.38 seconds
+Loss: 0.348213  Accuracy: 89.25%
+
+1112it [00:12, 89.17it/s]
+
+Epoch 15 completed in 12.47 seconds
+Loss: 0.183022  Accuracy: 89.52%
+
+1112it [00:12, 89.46it/s]
+
+Epoch 16 completed in 12.43 seconds
+Loss: 0.771939  Accuracy: 89.76%
+
+1112it [00:12, 89.20it/s]
+
+Epoch 17 completed in 12.47 seconds
+Loss: 0.272594  Accuracy: 90.03%
+
+1112it [00:12, 89.17it/s]
+
+Epoch 18 completed in 12.47 seconds
+Loss: 0.365551  Accuracy: 90.40%
+
+1112it [00:12, 89.49it/s]
+
+Epoch 19 completed in 12.43 seconds
+Loss: 0.152981  Accuracy: 90.60%
+
+1112it [00:12, 89.52it/s]
+
+Epoch 20 completed in 12.42 seconds
+Loss: 0.098816  Accuracy: 90.92%
+
+1112it [00:12, 89.52it/s]
+
+Epoch 21 completed in 12.42 seconds
+Loss: 0.039129  Accuracy: 90.89%
+
+1112it [00:12, 86.85it/s]
+
+Epoch 22 completed in 12.80 seconds
+Loss: 0.179943  Accuracy: 91.17%
+
+1112it [00:12, 88.79it/s]
+
+Epoch 23 completed in 12.53 seconds
+Loss: 1.395254  Accuracy: 91.43%
+
+1112it [00:12, 89.80it/s]
+
+Epoch 24 completed in 12.38 seconds
+Loss: 0.029219  Accuracy: 91.42%
+
+1112it [00:12, 89.43it/s]
+
+Epoch 25 completed in 12.44 seconds
+Loss: 0.506903  Accuracy: 91.78%
+
+1112it [00:12, 89.79it/s]
+
+Epoch 26 completed in 12.38 seconds
+Loss: 0.000565  Accuracy: 91.98%
+
+1112it [00:12, 89.90it/s]
+
+Epoch 27 completed in 12.37 seconds
+Loss: 0.404496  Accuracy: 92.05%
+
+1112it [00:12, 89.28it/s]
+
+Epoch 28 completed in 12.46 seconds
+Loss: 0.052537  Accuracy: 92.26%
+
+1112it [00:12, 90.14it/s]
+
+Epoch 29 completed in 12.34 seconds
+Loss: 0.276614  Accuracy: 92.34%
+
+1112it [00:12, 89.88it/s]
+
+Epoch 30 completed in 12.37 seconds
+Loss: 0.115958  Accuracy: 92.58%
+
+1112it [00:12, 88.56it/s]
+
+Epoch 31 completed in 12.56 seconds
+Loss: 0.089973  Accuracy: 92.75%
+
+1112it [00:13, 81.89it/s]
+
+Epoch 32 completed in 13.58 seconds
+Loss: 0.590251  Accuracy: 92.91%
+
+1112it [00:12, 86.52it/s]
+
+Epoch 33 completed in 12.85 seconds
+Loss: 0.143847  Accuracy: 92.90%
+
+1112it [00:12, 89.13it/s]
+
+Epoch 34 completed in 12.48 seconds
+Loss: 0.359241  Accuracy: 93.06%
+
+1112it [00:12, 88.54it/s]
+
+Epoch 35 completed in 12.56 seconds
+Loss: 0.044968  Accuracy: 93.20%
+
+1112it [00:12, 88.01it/s]
+
+Epoch 36 completed in 12.64 seconds
+Loss: 0.177839  Accuracy: 93.32%
+
+1112it [00:12, 89.44it/s]
+
+Epoch 37 completed in 12.43 seconds
+Loss: 0.057531  Accuracy: 93.42%
+
+1112it [00:12, 88.21it/s]
+
+Epoch 38 completed in 12.61 seconds
+Loss: 0.074137  Accuracy: 93.53%
+
+1112it [00:12, 88.44it/s]
+
+Epoch 39 completed in 12.57 seconds
+Loss: 0.002915  Accuracy: 93.63%
+
+1112it [00:12, 89.09it/s]
+
+Epoch 40 completed in 12.48 seconds
+Loss: 0.139914  Accuracy: 93.87%
+
+1112it [00:12, 89.79it/s]
+
+Epoch 41 completed in 12.39 seconds
+Loss: 0.629098  Accuracy: 93.97%
+
+1112it [00:12, 89.77it/s]
+
+Epoch 42 completed in 12.39 seconds
+Loss: 0.199373  Accuracy: 93.99%
+
+1112it [00:12, 89.89it/s]
+
+Epoch 43 completed in 12.37 seconds
+Loss: 0.104900  Accuracy: 94.11%
+
+1112it [00:12, 89.63it/s]
+
+Epoch 44 completed in 12.41 seconds
+Loss: 0.155589  Accuracy: 94.25%
+
+1112it [00:12, 89.83it/s]
+
+Epoch 45 completed in 12.38 seconds
+Loss: 0.099170  Accuracy: 94.39%
+
+1112it [00:12, 89.87it/s]
+
+Epoch 46 completed in 12.37 seconds
+Loss: 0.017502  Accuracy: 94.41%
+
+1112it [00:12, 89.18it/s]
+
+Epoch 47 completed in 12.47 seconds
+Loss: 0.093031  Accuracy: 94.63%
+
+1112it [00:12, 90.09it/s]
+
+Epoch 48 completed in 12.34 seconds
+Loss: 0.333577  Accuracy: 94.67%
+
+1112it [00:12, 89.52it/s]
+
+Epoch 49 completed in 12.42 seconds
+Loss: 0.027422  Accuracy: 94.75%
+
+1112it [00:12, 89.92it/s]
+
+Epoch 50 completed in 12.37 seconds
+Loss: 0.000551  Accuracy: 94.81%
+
