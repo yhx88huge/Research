@@ -1,0 +1,279 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 695" width="1000" height="695" font-family="Arial, Helvetica, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title>Cooperative redundant computing in a wireless edge network</title>
+<rect x="0" y="0" width="1000" height="695" rx="0" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<g id="feasible-links">
+<polyline points="154.000,177.000 154.000,450.000" fill="none" stroke="#899CAC" stroke-width="4" stroke-dasharray="9 10"/>
+<polyline points="846.000,177.000 846.000,450.000" fill="none" stroke="#899CAC" stroke-width="4" stroke-dasharray="9 10"/>
+</g>
+<g id="gradient-and-model-exchange">
+<polygon points="274.000,179.000 292.183,183.113 282.981,195.336" fill="#244B70" stroke="none" stroke-width="0"/>
+<polygon points="363.000,246.000 344.817,241.887 354.019,229.664" fill="#244B70" stroke="none" stroke-width="0"/>
+<polyline points="283.779,186.362 353.221,238.638" fill="none" stroke="#244B70" stroke-width="4"/>
+<polygon points="726.000,179.000 717.019,195.336 707.817,183.113" fill="#244B70" stroke="none" stroke-width="0"/>
+<polygon points="637.000,246.000 645.981,229.664 655.183,241.887" fill="#244B70" stroke="none" stroke-width="0"/>
+<polyline points="716.221,186.362 646.779,238.638" fill="none" stroke="#244B70" stroke-width="4"/>
+<polygon points="274.000,449.000 282.981,432.664 292.183,444.887" fill="#244B70" stroke="none" stroke-width="0"/>
+<polygon points="363.000,382.000 354.019,398.336 344.817,386.113" fill="#244B70" stroke="none" stroke-width="0"/>
+<polyline points="283.779,441.638 353.221,389.362" fill="none" stroke="#244B70" stroke-width="4"/>
+<polygon points="726.000,449.000 707.817,444.887 717.019,432.664" fill="#244B70" stroke="none" stroke-width="0"/>
+<polygon points="637.000,382.000 655.183,386.113 645.981,398.336" fill="#244B70" stroke="none" stroke-width="0"/>
+<polyline points="716.221,441.638 646.779,389.362" fill="none" stroke="#244B70" stroke-width="4"/>
+</g>
+<g id="parameter-server">
+<polygon points="310.000,277.000 321.880,268.684 406.120,268.684 394.240,277.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="394.240,277.000 406.120,268.684 406.120,290.284 394.240,298.600" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="310" y="277.0" width="84.24000000000001" height="21.6" rx="3.24" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="316.48" y="282.4" width="30.240000000000002" height="10.8" rx="1.512" fill="#88D5E4" stroke="none" stroke-width="2"/>
+<polyline points="356.440,283.480 356.440,292.120" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<polyline points="360.760,283.480 360.760,292.120" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<polyline points="365.080,283.480 365.080,292.120" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<circle cx="380.2" cy="287.8" r="3.024" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="310.000,302.920 321.880,294.604 406.120,294.604 394.240,302.920" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="394.240,302.920 406.120,294.604 406.120,316.204 394.240,324.520" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="310" y="302.92" width="84.24000000000001" height="21.6" rx="3.24" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="316.48" y="308.32" width="30.240000000000002" height="10.8" rx="1.512" fill="#88D5E4" stroke="none" stroke-width="2"/>
+<polyline points="356.440,309.400 356.440,318.040" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<polyline points="360.760,309.400 360.760,318.040" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<polyline points="365.080,309.400 365.080,318.040" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<circle cx="380.2" cy="313.72" r="3.024" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="310.000,328.840 321.880,320.524 406.120,320.524 394.240,328.840" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="394.240,328.840 406.120,320.524 406.120,342.124 394.240,350.440" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="310" y="328.84000000000003" width="84.24000000000001" height="21.6" rx="3.24" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="316.48" y="334.24" width="30.240000000000002" height="10.8" rx="1.512" fill="#88D5E4" stroke="none" stroke-width="2"/>
+<polyline points="356.440,335.320 356.440,343.960" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<polyline points="360.760,335.320 360.760,343.960" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<polyline points="365.080,335.320 365.080,343.960" fill="none" stroke="#AEC2CE" stroke-width="1.7280000000000002"/>
+<circle cx="380.2" cy="339.64000000000004" r="3.024" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="427" y="282.880" text-anchor="start" font-size="32" font-weight="700" fill="#172D42">Parameter server</text>
+<text x="427" y="323.180" text-anchor="start" font-size="27" font-weight="400" fill="#42596F">Aggregate gradients</text>
+<text x="427" y="359.180" text-anchor="start" font-size="27" font-weight="400" fill="#42596F">Broadcast model</text>
+</g>
+<g id="edge-server-1">
+<polygon points="30.000,31.000 41.000,23.300 119.000,23.300 108.000,31.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="108.000,31.000 119.000,23.300 119.000,43.300 108.000,51.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="30" y="31" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="36" y="36" width="28" height="10" rx="1.4" fill="#C9531A" stroke="none" stroke-width="2"/>
+<polyline points="73.000,37.000 73.000,45.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="77.000,37.000 77.000,45.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="81.000,37.000 81.000,45.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="95" cy="41" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="30.000,55.000 41.000,47.300 119.000,47.300 108.000,55.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="108.000,55.000 119.000,47.300 119.000,67.300 108.000,75.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="30" y="55" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="36" y="60" width="28" height="10" rx="1.4" fill="#C9531A" stroke="none" stroke-width="2"/>
+<polyline points="73.000,61.000 73.000,69.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="77.000,61.000 77.000,69.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="81.000,61.000 81.000,69.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="95" cy="65" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="30.000,79.000 41.000,71.300 119.000,71.300 108.000,79.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="108.000,79.000 119.000,71.300 119.000,91.300 108.000,99.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="30" y="79" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="36" y="84" width="28" height="10" rx="1.4" fill="#C9531A" stroke="none" stroke-width="2"/>
+<polyline points="73.000,85.000 73.000,93.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="77.000,85.000 77.000,93.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="81.000,85.000 81.000,93.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="95" cy="89" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="136" y="55.540" text-anchor="start" font-size="31" font-weight="700" fill="#172D42">Server 1</text>
+<text x="136" y="93.180" text-anchor="start" font-size="27" font-weight="400" fill="#42596F">Assisted</text>
+<rect x="24.5" y="122" width="37" height="34" rx="2" fill="#C9531A" stroke="none" stroke-width="2"/>
+<rect x="67.5" y="122" width="37" height="34" rx="2" fill="#C9531A" stroke="none" stroke-width="2"/>
+<rect x="110.5" y="122" width="37" height="34" rx="2" fill="#C9531A" stroke="none" stroke-width="2"/>
+<rect x="153.5" y="122" width="37" height="34" rx="2" fill="#C9531A" stroke="none" stroke-width="2"/>
+<rect x="203.5" y="122" width="37" height="34" rx="0" fill="#FFDFC0" stroke="none" stroke-width="2"/>
+<polyline points="203.500,129.150 210.650,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="203.500,140.150 221.650,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="203.500,151.150 232.650,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="209.650,156.000 240.500,125.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="220.650,156.000 240.500,136.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="231.650,156.000 240.500,147.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<rect x="203.5" y="122" width="37" height="34" rx="0" fill="none" stroke="#933A13" stroke-width="2"/>
+<rect x="246.5" y="122" width="37" height="34" rx="0" fill="#FFDFC0" stroke="none" stroke-width="2"/>
+<polyline points="246.500,129.150 253.650,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="246.500,140.150 264.650,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="246.500,151.150 275.650,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="252.650,156.000 283.500,125.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="263.650,156.000 283.500,136.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="274.650,156.000 283.500,147.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<rect x="246.5" y="122" width="37" height="34" rx="0" fill="none" stroke="#933A13" stroke-width="2"/>
+</g>
+<g id="edge-server-2">
+<polygon points="722.000,31.000 733.000,23.300 811.000,23.300 800.000,31.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="800.000,31.000 811.000,23.300 811.000,43.300 800.000,51.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="722" y="31" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="728" y="36" width="28" height="10" rx="1.4" fill="#316BC1" stroke="none" stroke-width="2"/>
+<polyline points="765.000,37.000 765.000,45.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="769.000,37.000 769.000,45.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="773.000,37.000 773.000,45.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="787" cy="41" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="722.000,55.000 733.000,47.300 811.000,47.300 800.000,55.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="800.000,55.000 811.000,47.300 811.000,67.300 800.000,75.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="722" y="55" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="728" y="60" width="28" height="10" rx="1.4" fill="#316BC1" stroke="none" stroke-width="2"/>
+<polyline points="765.000,61.000 765.000,69.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="769.000,61.000 769.000,69.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="773.000,61.000 773.000,69.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="787" cy="65" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="722.000,79.000 733.000,71.300 811.000,71.300 800.000,79.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="800.000,79.000 811.000,71.300 811.000,91.300 800.000,99.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="722" y="79" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="728" y="84" width="28" height="10" rx="1.4" fill="#316BC1" stroke="none" stroke-width="2"/>
+<polyline points="765.000,85.000 765.000,93.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="769.000,85.000 769.000,93.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="773.000,85.000 773.000,93.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="787" cy="89" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="828" y="55.540" text-anchor="start" font-size="31" font-weight="700" fill="#172D42">Server 2</text>
+<text x="828" y="93.180" text-anchor="start" font-size="27" font-weight="400" fill="#42596F">Helper</text>
+<rect x="738.0" y="122" width="37" height="34" rx="2" fill="#316BC1" stroke="none" stroke-width="2"/>
+<rect x="781.0" y="122" width="37" height="34" rx="2" fill="#316BC1" stroke="none" stroke-width="2"/>
+<rect x="824.0" y="122" width="37" height="34" rx="2" fill="#316BC1" stroke="none" stroke-width="2"/>
+<rect x="874.0" y="122" width="37" height="34" rx="0" fill="#FFDFC0" stroke="none" stroke-width="2"/>
+<polyline points="874.000,129.150 881.150,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="874.000,140.150 892.150,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="874.000,151.150 903.150,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="880.150,156.000 911.000,125.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="891.150,156.000 911.000,136.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="902.150,156.000 911.000,147.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<rect x="874.0" y="122" width="37" height="34" rx="0" fill="none" stroke="#933A13" stroke-width="2"/>
+<rect x="917.0" y="122" width="37" height="34" rx="0" fill="#FFDFC0" stroke="none" stroke-width="2"/>
+<polyline points="917.000,129.150 924.150,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="917.000,140.150 935.150,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="917.000,151.150 946.150,122.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="923.150,156.000 954.000,125.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="934.150,156.000 954.000,136.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="945.150,156.000 954.000,147.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<rect x="917.0" y="122" width="37" height="34" rx="0" fill="none" stroke="#933A13" stroke-width="2"/>
+</g>
+<g id="edge-server-3">
+<polygon points="30.000,479.000 41.000,471.300 119.000,471.300 108.000,479.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="108.000,479.000 119.000,471.300 119.000,491.300 108.000,499.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="30" y="479" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="36" y="484" width="28" height="10" rx="1.4" fill="#7C55AF" stroke="none" stroke-width="2"/>
+<polyline points="73.000,485.000 73.000,493.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="77.000,485.000 77.000,493.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="81.000,485.000 81.000,493.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="95" cy="489" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="30.000,503.000 41.000,495.300 119.000,495.300 108.000,503.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="108.000,503.000 119.000,495.300 119.000,515.300 108.000,523.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="30" y="503" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="36" y="508" width="28" height="10" rx="1.4" fill="#7C55AF" stroke="none" stroke-width="2"/>
+<polyline points="73.000,509.000 73.000,517.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="77.000,509.000 77.000,517.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="81.000,509.000 81.000,517.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="95" cy="513" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="30.000,527.000 41.000,519.300 119.000,519.300 108.000,527.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="108.000,527.000 119.000,519.300 119.000,539.300 108.000,547.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="30" y="527" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="36" y="532" width="28" height="10" rx="1.4" fill="#7C55AF" stroke="none" stroke-width="2"/>
+<polyline points="73.000,533.000 73.000,541.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="77.000,533.000 77.000,541.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="81.000,533.000 81.000,541.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="95" cy="537" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="136" y="503.540" text-anchor="start" font-size="31" font-weight="700" fill="#172D42">Server 3</text>
+<text x="136" y="541.180" text-anchor="start" font-size="27" font-weight="400" fill="#42596F">Helper</text>
+<rect x="46.0" y="570" width="37" height="34" rx="2" fill="#7C55AF" stroke="none" stroke-width="2"/>
+<rect x="89.0" y="570" width="37" height="34" rx="2" fill="#7C55AF" stroke="none" stroke-width="2"/>
+<rect x="132.0" y="570" width="37" height="34" rx="2" fill="#7C55AF" stroke="none" stroke-width="2"/>
+<rect x="175.0" y="570" width="37" height="34" rx="2" fill="#7C55AF" stroke="none" stroke-width="2"/>
+<rect x="225.0" y="570" width="37" height="34" rx="0" fill="#BFECE3" stroke="none" stroke-width="2"/>
+<polyline points="225.000,577.150 232.150,570.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="225.000,588.150 243.150,570.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="225.000,599.150 254.150,570.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="231.150,604.000 262.000,573.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="242.150,604.000 262.000,584.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="253.150,604.000 262.000,595.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<rect x="225.0" y="570" width="37" height="34" rx="0" fill="none" stroke="#005C58" stroke-width="2"/>
+</g>
+<g id="edge-server-4">
+<polygon points="722.000,479.000 733.000,471.300 811.000,471.300 800.000,479.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="800.000,479.000 811.000,471.300 811.000,491.300 800.000,499.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="722" y="479" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="728" y="484" width="28" height="10" rx="1.4" fill="#007F77" stroke="none" stroke-width="2"/>
+<polyline points="765.000,485.000 765.000,493.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="769.000,485.000 769.000,493.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="773.000,485.000 773.000,493.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="787" cy="489" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="722.000,503.000 733.000,495.300 811.000,495.300 800.000,503.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="800.000,503.000 811.000,495.300 811.000,515.300 800.000,523.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="722" y="503" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="728" y="508" width="28" height="10" rx="1.4" fill="#007F77" stroke="none" stroke-width="2"/>
+<polyline points="765.000,509.000 765.000,517.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="769.000,509.000 769.000,517.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="773.000,509.000 773.000,517.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="787" cy="513" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<polygon points="722.000,527.000 733.000,519.300 811.000,519.300 800.000,527.000" fill="#D3DFE8" stroke="none" stroke-width="0"/>
+<polygon points="800.000,527.000 811.000,519.300 811.000,539.300 800.000,547.000" fill="#46647B" stroke="none" stroke-width="0"/>
+<rect x="722" y="527" width="78" height="20" rx="3" fill="#172D42" stroke="none" stroke-width="2"/>
+<rect x="728" y="532" width="28" height="10" rx="1.4" fill="#007F77" stroke="none" stroke-width="2"/>
+<polyline points="765.000,533.000 765.000,541.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="769.000,533.000 769.000,541.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<polyline points="773.000,533.000 773.000,541.000" fill="none" stroke="#AEC2CE" stroke-width="1.6"/>
+<circle cx="787" cy="537" r="2.8" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<text x="828" y="503.540" text-anchor="start" font-size="31" font-weight="700" fill="#172D42">Server 4</text>
+<text x="828" y="541.180" text-anchor="start" font-size="27" font-weight="400" fill="#42596F">Assisted</text>
+<rect x="716.5" y="570" width="37" height="34" rx="2" fill="#007F77" stroke="none" stroke-width="2"/>
+<rect x="759.5" y="570" width="37" height="34" rx="2" fill="#007F77" stroke="none" stroke-width="2"/>
+<rect x="802.5" y="570" width="37" height="34" rx="2" fill="#007F77" stroke="none" stroke-width="2"/>
+<rect x="845.5" y="570" width="37" height="34" rx="2" fill="#007F77" stroke="none" stroke-width="2"/>
+<rect x="888.5" y="570" width="37" height="34" rx="2" fill="#007F77" stroke="none" stroke-width="2"/>
+<rect x="938.5" y="570" width="37" height="34" rx="0" fill="#BFECE3" stroke="none" stroke-width="2"/>
+<polyline points="938.500,577.150 945.650,570.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="938.500,588.150 956.650,570.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="938.500,599.150 967.650,570.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="944.650,604.000 975.500,573.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="955.650,604.000 975.500,584.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="966.650,604.000 975.500,595.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<rect x="938.5" y="570" width="37" height="34" rx="0" fill="none" stroke="#005C58" stroke-width="2"/>
+</g>
+<g id="coded-transfer-1">
+<text x="500" y="58.200" text-anchor="middle" font-size="30" font-weight="700" fill="#933A13">D2D transfer</text>
+<polygon points="692.000,98.000 671.000,107.450 671.000,88.550" fill="#933A13" stroke="none" stroke-width="0"/>
+<polyline points="308.000,98.000 676.880,98.000" fill="none" stroke="#933A13" stroke-width="5"/>
+<rect x="337" y="120" width="37" height="34" rx="0" fill="#FFDFC0" stroke="none" stroke-width="2"/>
+<polyline points="337.000,127.150 344.150,120.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="337.000,138.150 355.150,120.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="337.000,149.150 366.150,120.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="343.150,154.000 374.000,123.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="354.150,154.000 374.000,134.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="365.150,154.000 374.000,145.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<rect x="337" y="120" width="37" height="34" rx="0" fill="none" stroke="#933A13" stroke-width="2"/>
+<rect x="380" y="120" width="37" height="34" rx="0" fill="#FFDFC0" stroke="none" stroke-width="2"/>
+<polyline points="380.000,127.150 387.150,120.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="380.000,138.150 398.150,120.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="380.000,149.150 409.150,120.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="386.150,154.000 417.000,123.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="397.150,154.000 417.000,134.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="408.150,154.000 417.000,145.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<rect x="380" y="120" width="37" height="34" rx="0" fill="none" stroke="#933A13" stroke-width="2"/>
+<text x="432" y="145.160" text-anchor="start" font-size="24" font-weight="400" fill="#933A13">Two coded partitions</text>
+</g>
+<g id="coded-transfer-2">
+<text x="500" y="506.200" text-anchor="middle" font-size="30" font-weight="700" fill="#005C58">D2D transfer</text>
+<polygon points="308.000,546.000 329.000,536.550 329.000,555.450" fill="#005C58" stroke="none" stroke-width="0"/>
+<polyline points="692.000,546.000 323.120,546.000" fill="none" stroke="#005C58" stroke-width="5"/>
+<rect x="364" y="568" width="37" height="34" rx="0" fill="#BFECE3" stroke="none" stroke-width="2"/>
+<polyline points="364.000,575.150 371.150,568.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="364.000,586.150 382.150,568.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="364.000,597.150 393.150,568.000" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="370.150,602.000 401.000,571.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="381.150,602.000 401.000,582.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<polyline points="392.150,602.000 401.000,593.150" fill="none" stroke="#005C58" stroke-width="2.1"/>
+<rect x="364" y="568" width="37" height="34" rx="0" fill="none" stroke="#005C58" stroke-width="2"/>
+<text x="417" y="593.160" text-anchor="start" font-size="24" font-weight="400" fill="#005C58">One coded partition</text>
+</g>
+<polyline points="22.000,625.000 978.000,625.000" fill="none" stroke="#CBD5DC" stroke-width="2"/>
+<g id="partition-and-link-key">
+<rect x="29" y="647" width="34" height="29" rx="2" fill="#316BC1" stroke="none" stroke-width="2"/>
+<text x="76" y="670.840" text-anchor="start" font-size="26" font-weight="400" fill="#172D42">Local work</text>
+<rect x="267" y="647" width="34" height="29" rx="0" fill="#FFDFC0" stroke="none" stroke-width="2"/>
+<polyline points="267.000,654.150 274.150,647.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="267.000,665.150 285.150,647.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="267.150,676.000 296.150,647.000" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="278.150,676.000 301.000,653.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="289.150,676.000 301.000,664.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<polyline points="300.150,676.000 301.000,675.150" fill="none" stroke="#933A13" stroke-width="2.1"/>
+<rect x="267" y="647" width="34" height="29" rx="0" fill="none" stroke="#933A13" stroke-width="2"/>
+<text x="316" y="670.840" text-anchor="start" font-size="26" font-weight="400" fill="#172D42">Replicated tail</text>
+<polyline points="552.000,662.000 606.000,662.000" fill="none" stroke="#899CAC" stroke-width="4" stroke-dasharray="9 10"/>
+<text x="622" y="670.840" text-anchor="start" font-size="26" font-weight="400" fill="#172D42">Other feasible D2D link</text>
+</g>
+</svg>
